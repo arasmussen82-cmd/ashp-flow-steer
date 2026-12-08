@@ -1984,12 +1984,29 @@ class AshpFlowSteerSensor(RestoreEntity):
 
         today_attr = get_attr(self.hass, today_entity_id, "today")
         today_raw_attr = get_attr(self.hass, today_entity_id, "raw_today")
+        if today_attr is None and today_raw_attr is None:
+            # Stromligning-style sensors list timestamped slots in "prices".
+            today_raw_attr = get_attr(self.hass, today_entity_id, "prices")
         # Prefer a timestamped source when both numeric and detailed data exist.
         # A shortened numeric list can otherwise mimic a different valid interval.
         raw_today = self._prefer_timestamped_prices(today_attr, today_raw_attr)
 
         tomorrow_attr = get_attr(self.hass, tomorrow_entity_id, "tomorrow")
         tomorrow_raw_attr = get_attr(self.hass, tomorrow_entity_id, "raw_tomorrow")
+        # A separate tomorrow entity may use "prices" too. Never read it from the
+        # today entity: there it holds today's slots.
+        if (
+            tomorrow_entity_id != today_entity_id
+            and tomorrow_attr is None
+            and tomorrow_raw_attr is None
+        ):
+            state = self.hass.states.get(tomorrow_entity_id)
+            # A binary_sensor is "on" once tomorrow's prices are published.
+            if state is not None and (
+                not tomorrow_entity_id.startswith("binary_sensor.")
+                or state.state == "on"
+            ):
+                tomorrow_raw_attr = get_attr(self.hass, tomorrow_entity_id, "prices")
         fallback_tomorrow_attr = get_attr(self.hass, today_entity_id, "tomorrow")
         fallback_tomorrow_raw_attr = get_attr(
             self.hass, today_entity_id, "raw_tomorrow"

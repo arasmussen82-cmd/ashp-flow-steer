@@ -112,7 +112,7 @@ class AshpFlowSteerOptionsFlowHandler(config_entries.OptionsFlow):
                             "price_tomorrow_entity",
                             "sensor.elpris_tomorrow",
                         ),
-                    ): selector({"entity": {"domain": "sensor"}}),
+                    ): selector({"entity": {"domain": ["sensor", "binary_sensor"]}}),
                     vol.Optional(
                         "notify_service",
                         default=current_data.get("notify_service", ""),

@@ -48,7 +48,7 @@ class AshpFlowSteerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Required(
                         "price_tomorrow_entity",
                         default="sensor.elpris_tomorrow",
-                    ): selector({"entity": {"domain": "sensor"}}),
+                    ): selector({"entity": {"domain": ["sensor", "binary_sensor"]}}),
                 }
             ),
             errors=errors,
