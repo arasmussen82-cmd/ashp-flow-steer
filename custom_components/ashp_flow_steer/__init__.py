@@ -1,4 +1,4 @@
-"""PumpSteer heat pump controller."""
+"""ASHP Flow Steer heat pump controller."""
 
 import importlib
 import logging
@@ -28,7 +28,7 @@ async def _async_sync_panel(
         )
         await panel.async_sync_panel(hass, exclude_entry_id)
     except Exception as err:
-        _LOGGER.warning("PumpSteer panel could not be updated: %s", err)
+        _LOGGER.warning("ASHP Flow Steer panel could not be updated: %s", err)
 
 
 async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -47,7 +47,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> Non
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up PumpSteer from a config entry."""
+    """Set up ASHP Flow Steer from a config entry."""
     runtime: dict[str, Any] = {}
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = runtime
 
@@ -72,12 +72,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         raise
 
     await _async_sync_panel(hass)
-    _LOGGER.info("PumpSteer integration setup completed")
+    _LOGGER.info("ASHP Flow Steer integration setup completed")
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload PumpSteer."""
+    """Unload ASHP Flow Steer."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if not unloaded:
         return False

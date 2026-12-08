@@ -16,15 +16,15 @@ nav_order: 6
 
 ---
 
-PumpSteer works out of the box with default settings for most Swedish detached houses.
+ASHP Flow Steer works out of the box with default settings for most Swedish detached houses.
 This guide helps you get better results by matching the settings to your specific home.
 
 ---
 
 ## Start here: Saving Level
 
-The **Saving Level** slider (`number.pumpsteer_saving_level`) is the single most
-important setting. It controls both how hard PumpSteer brakes during expensive
+The **Saving Level** slider (`number.ashp_flow_steer_saving_level`) is the single most
+important setting. It controls both how hard ASHP Flow Steer brakes during expensive
 electricity slots and how much indoor temperature is allowed to drop.
 
 **Start at level 3** (the default) and observe for a week. Then:
@@ -34,7 +34,7 @@ electricity slots and how much indoor temperature is allowed to drop.
 - If you want pure comfort with no price logic → set to 0
 
 {: .note }
-At level 0, all price braking and preheat logic is completely disabled. PumpSteer
+At level 0, all price braking and preheat logic is completely disabled. ASHP Flow Steer
 becomes a pure PI temperature controller. This is a good starting point for initial
 setup and fault isolation.
 
@@ -42,7 +42,7 @@ setup and fault isolation.
 
 ## Brake Ramp Time (House Inertia)
 
-The **Brake Ramp Time** slider (`number.pumpsteer_brake_ramp_time`) should match how
+The **Brake Ramp Time** slider (`number.ashp_flow_steer_brake_ramp_time`) should match how
 quickly your home responds to changes in heating.
 
 ### How to find your home's inertia
@@ -152,7 +152,7 @@ all slots are classified as cheap regardless of percentile — no braking occurs
 
 ## Forecast and Preheat
 
-Preheat boost (`switch.pumpsteer_preheat_boost`) is an overlay on the ordinary PI
+Preheat boost (`switch.ashp_flow_steer_preheat_boost`) is an overlay on the ordinary PI
 comfort loop. It can activate when:
 
 1. An expensive period is inside the lookahead window
@@ -161,7 +161,7 @@ comfort loop. It can activate when:
 3. Thermal headroom remains
 4. The Preheat Boost switch is on
 
-When ThermalOutlook is available, `preheat_strength` scales the boost. PumpSteer can
+When ThermalOutlook is available, `preheat_strength` scales the boost. ASHP Flow Steer can
 preheat slightly above the normal target: saving levels 1–5 allow 0.3 / 0.5 / 0.7 /
 1.0 / 1.5 °C of headroom. The boost tapers linearly above target and reaches zero at
 the headroom ceiling.
@@ -169,10 +169,10 @@ the headroom ceiling.
 If preheat never triggers but you expect it to:
 
 - Check that the weather entity is correctly configured and returning a forecast
-- Check `sensor.pumpsteer_thermal_outlook` → `preheat_worthwhile` and `preheat_strength`
+- Check `sensor.ashp_flow_steer_thermal_outlook` → `preheat_worthwhile` and `preheat_strength`
 - Verify tomorrow/lookahead prices are available from `tomorrow` or `raw_tomorrow`
 - Check `preheat_headroom_factor`; 0.0 means the thermal ceiling has been reached
-- Confirm `switch.pumpsteer_preheat_boost` is on
+- Confirm `switch.ashp_flow_steer_preheat_boost` is on
 
 If preheat triggers too often or during warm weather:
 
@@ -185,7 +185,7 @@ If preheat triggers too often or during warm weather:
 ## Price data and Recorder
 
 The active P30/P80 control thresholds are computed from **today's available price
-list** and cached for the calendar day. PumpSteer does not require recorded price
+list** and cached for the calendar day. ASHP Flow Steer does not require recorded price
 history from Home Assistant Recorder for the current daily classification strategy.
 
 The integration still declares Recorder as a dependency, but Recorder history is not

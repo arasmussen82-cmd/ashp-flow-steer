@@ -1,4 +1,4 @@
-##### PumpSteer Lovelace Cards ######################################################################################
+##### ASHP Flow Steer Lovelace Cards ######################################################################################
 
 type: sections
 sections:
@@ -12,11 +12,11 @@ sections:
             show_state: true
             columns: 3
             entities:
-              - entity: sensor.pumpsteer_operating_mode
+              - entity: sensor.ashp_flow_steer_operating_mode
                 name: Mode
-              - entity: sensor.pumpsteer_price_category
+              - entity: sensor.ashp_flow_steer_price_category
                 name: Price
-              - entity: sensor.pumpsteer_is_saving
+              - entity: sensor.ashp_flow_steer_is_saving
                 name: Saving
                 icon: mdi:piggy-bank
       - type: vertical-stack
@@ -25,48 +25,48 @@ sections:
             title: Settings
             show_header_toggle: false
             entities:
-              - entity: number.pumpsteer_target_temperature
+              - entity: number.ashp_flow_steer_target_temperature
                 name: Target Temperature
                 icon: mdi:thermometer
-              - entity: number.pumpsteer_saving_level
+              - entity: number.ashp_flow_steer_saving_level
                 name: Aggressiveness (0 = Off, 5 = Max)
                 icon: mdi:lightning-bolt-circle
-              - entity: number.pumpsteer_summer_mode_threshold
+              - entity: number.ashp_flow_steer_summer_mode_threshold
                 name: Summer Threshold
                 icon: mdi:weather-sunny
-              - entity: number.pumpsteer_brake_ramp_time
+              - entity: number.ashp_flow_steer_brake_ramp_time
                 icon: mdi:home-thermometer
                 name: Brake ramp time
-              - entity: switch.pumpsteer_notifications
+              - entity: switch.ashp_flow_steer_notifications
                 name: Notifications
-              - entity: switch.pumpsteer_ohmigo_push
+              - entity: switch.ashp_flow_steer_ohmigo_push
                 name: Ohmigo Push
-              - entity: switch.pumpsteer_preheat_boost
-              - entity: datetime.pumpsteer_holiday_start
+              - entity: switch.ashp_flow_steer_preheat_boost
+              - entity: datetime.ashp_flow_steer_holiday_start
                 name: Holiday Start
-              - entity: datetime.pumpsteer_holiday_end
+              - entity: datetime.ashp_flow_steer_holiday_end
                 name: Holiday End
-              - entity: switch.pumpsteer_holiday_mode
+              - entity: switch.ashp_flow_steer_holiday_mode
                 name: Holiday Mode
-              - entity: sensor.pumpsteer_thermal_outlook
+              - entity: sensor.ashp_flow_steer_thermal_outlook
       - type: entities
         title: Status Details
         show_header_toggle: false
         entities:
-          - entity: sensor.pumpsteer_price_thresholds
+          - entity: sensor.ashp_flow_steer_price_thresholds
             name: Price Thresholds (P30/P80)
             icon: mdi:chart-bell-curve
-          - entity: sensor.pumpsteer_temperature_difference
+          - entity: sensor.ashp_flow_steer_temperature_difference
             name: Indoor vs Target Difference
             icon: mdi:delta
-          - entity: sensor.pumpsteer_fake_temp_delta
+          - entity: sensor.ashp_flow_steer_fake_temp_delta
             name: Virtual vs Real Outdoor Temp
             icon: mdi:swap-horizontal-bold
-          - entity: sensor.pumpsteer_brake_factor
+          - entity: sensor.ashp_flow_steer_brake_factor
             name: Brake Factor
             icon: mdi:car-brake-alert
           - type: attribute
-            entity: sensor.pumpsteer
+            entity: sensor.ashp_flow_steer
             attribute: heating_demand_c
             name: Heating Demand
             icon: mdi:fire
@@ -82,56 +82,56 @@ sections:
           legend: true
           icon: false
         entities:
-          - entity: sensor.pumpsteer
+          - entity: sensor.ashp_flow_steer
             name: Outdoor
             show_state: true
-          - entity: sensor.pumpsteer_fake_temp_delta
+          - entity: sensor.ashp_flow_steer_fake_temp_delta
             name: Brake factor
             show_state: true
   - type: grid
     cards:
       - type: entities
-        title: PumpSteer Data
+        title: ASHP Flow Steer Data
         entities:
           - type: attribute
-            entity: sensor.pumpsteer
+            entity: sensor.ashp_flow_steer
             attribute: status
             name: Status
             icon: mdi:check-circle
           - type: attribute
-            entity: sensor.pumpsteer
+            entity: sensor.ashp_flow_steer
             attribute: mode
             name: Mode
             icon: mdi:cog
           - type: attribute
-            entity: sensor.pumpsteer
+            entity: sensor.ashp_flow_steer
             attribute: price_category
             name: Price Category
             icon: mdi:tag
-          - entity: sensor.pumpsteer
+          - entity: sensor.ashp_flow_steer
             icon: mdi:thermometer-chevron-down
             name: Virtual Outdoor Temperature
             secondary_info: last-changed
           - type: attribute
-            entity: sensor.pumpsteer
+            entity: sensor.ashp_flow_steer
             attribute: indoor_temperature
             name: Indoor Temperature
             suffix: °C
             icon: mdi:home-thermometer
           - type: attribute
-            entity: sensor.pumpsteer
+            entity: sensor.ashp_flow_steer
             attribute: outdoor_temperature
             name: Outdoor Temperature
             suffix: °C
             icon: mdi:thermometer
           - type: attribute
-            entity: sensor.pumpsteer
+            entity: sensor.ashp_flow_steer
             attribute: p30
             name: Price P30 Today
             suffix: SEK/kWh
             icon: mdi:chart-bell-curve
           - type: attribute
-            entity: sensor.pumpsteer
+            entity: sensor.ashp_flow_steer
             attribute: p80
             name: Price P80 Today
             suffix: SEK/kWh
@@ -141,21 +141,21 @@ sections:
             secondary_info: last-changed
           - type: conditional
             conditions:
-              - entity: sensor.pumpsteer_minutes_until_expensive
+              - entity: sensor.ashp_flow_steer_minutes_until_expensive
                 state_not: unknown
-              - entity: sensor.pumpsteer_minutes_until_expensive
+              - entity: sensor.ashp_flow_steer_minutes_until_expensive
                 state_not: unavailable
             row:
-              entity: sensor.pumpsteer_minutes_until_expensive
+              entity: sensor.ashp_flow_steer_minutes_until_expensive
               name: Minutes to expensive
               icon: mdi:chart-bell-curve
           - type: attribute
-            entity: sensor.pumpsteer
+            entity: sensor.ashp_flow_steer
             attribute: last_updated
             name: Last Updated
             icon: mdi:clock-outline
           - type: attribute
-            entity: sensor.pumpsteer
+            entity: sensor.ashp_flow_steer
             attribute: minutes_until_expensive
             name: Minutes to expensive
             icon: mdi:chart-bell-curve
@@ -163,7 +163,7 @@ sections:
         name: Virtual Outdoor Temperature
         icon: mdi:thermometer-lines
         entities:
-          - entity: sensor.pumpsteer
+          - entity: sensor.ashp_flow_steer
             name: Virtual Temperature
             color: "#e87d0d"
             show_state: true
@@ -195,16 +195,16 @@ sections:
           - entity: sensor.elpris_spot_avgifter
             name: Price
             show_state: true
-          - entity: sensor.pumpsteer
+          - entity: sensor.ashp_flow_steer
             attribute: p30
             name: P30
             show_state: true
-          - entity: sensor.pumpsteer
+          - entity: sensor.ashp_flow_steer
             attribute: p80
             name: P80
             show_state: true
 max_columns: 4
-title: PumpSteer Dashboard
+title: ASHP Flow Steer Dashboard
 cards: []
 
 ####### Apexchart ######################################################################################
@@ -214,7 +214,7 @@ graph_span: 24h
 update_interval: 5min
 header:
   show: true
-  title: PumpSteer – Braking vs Price & P80
+  title: ASHP Flow Steer – Braking vs Price & P80
   show_states: true
   colorize_states: true
 grid_options:
@@ -264,7 +264,7 @@ series:
     statistics:
       type: mean
       period: hour
-  - entity: sensor.pumpsteer
+  - entity: sensor.ashp_flow_steer
     name: P80
     type: line
     yaxis_id: price
@@ -278,7 +278,7 @@ series:
 
       const span = 24 * 60 * 60 * 1000;
       return [[Date.now() - span, p80], [Date.now(), p80]];
-  - entity: sensor.pumpsteer
+  - entity: sensor.ashp_flow_steer
     name: Brake Factor
     attribute: brake_factor
     type: area

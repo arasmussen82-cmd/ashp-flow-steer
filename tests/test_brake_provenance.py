@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.pumpsteer import sensor as sensor_module
-from custom_components.pumpsteer.sensor import (
+from custom_components.ashp_flow_steer import sensor as sensor_module
+from custom_components.ashp_flow_steer.sensor import (
     MODE_BRAKE_HOLD,
     MODE_BRAKING,
     MODE_PREBRAKE,
-    PumpSteerSensor,
+    AshpFlowSteerSensor,
 )
 
 
@@ -44,7 +44,7 @@ def _sensor():
         bus=SimpleNamespace(async_listen_once=lambda event, callback: None),
         is_running=False,
     )
-    return PumpSteerSensor(hass, entry), states
+    return AshpFlowSteerSensor(hass, entry), states
 
 
 def _cycle(sensor, monkeypatch, minute):

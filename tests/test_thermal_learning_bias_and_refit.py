@@ -12,8 +12,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.pumpsteer.sensor import PumpSteerSensor
-from custom_components.pumpsteer.thermal_model import ThermalModel
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
+from custom_components.ashp_flow_steer.thermal_model import ThermalModel
 
 _START = datetime(2026, 10, 28, 14, 30, tzinfo=timezone.utc)
 
@@ -137,7 +137,7 @@ def _price_sensor(raw_today, raw_tomorrow):
         data={},
         options={"electricity_price_entity": "sensor.price"},
     )
-    return PumpSteerSensor(hass, entry)
+    return AshpFlowSteerSensor(hass, entry)
 
 
 def test_unrolled_price_sensor_at_midnight_uses_tomorrow_slots_as_today():

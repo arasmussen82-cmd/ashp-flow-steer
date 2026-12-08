@@ -1,6 +1,8 @@
-# 🔥 PumpSteer – Smart Heat Pump Optimization
+> **ASHP Flow Steer** is a modified version of [PumpSteer](https://github.com/JohanAlvedal/PumpSteer) by Johan Alvedal (changed December 2026: flow temperature setpoint mode and a new name). Same license, see [LICENSE](LICENSE).
 
-PumpSteer is a Home Assistant custom integration that optimizes your heat pump by dynamically adjusting the **virtual outdoor temperature**.
+# 🔥 ASHP Flow Steer – Smart Heat Pump Optimization
+
+ASHP Flow Steer is a Home Assistant custom integration that optimizes your heat pump by dynamically adjusting the **virtual outdoor temperature**.
 
 It reduces energy costs during peak price hours while maintaining indoor comfort through intelligent PI-control.
 
@@ -16,9 +18,9 @@ Full documentation is available at **[johanalvedal.github.io/PumpSteer](https://
 
 ### 🚀 Getting Started
 
-[![Open your Home Assistant instance and open PumpSteer in HACS / the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=JohanAlvedal&repository=PumpSteer&category=integration)
+[![Open your Home Assistant instance and open ASHP Flow Steer in HACS / the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=JohanAlvedal&repository=ASHP Flow Steer&category=integration)
 
-PumpSteer installs from HACS (Home Assistant 2026.10 or older) or the built-in Marketplace (**Settings** → **Marketplace**, Home Assistant 2026.11 or newer).
+ASHP Flow Steer installs from HACS (Home Assistant 2026.10 or older) or the built-in Marketplace (**Settings** → **Marketplace**, Home Assistant 2026.11 or newer).
 
 * **[Installation Guide](https://johanalvedal.github.io/PumpSteer/INSTALLATION)** – Step-by-step setup.
 * **[Configuration](https://johanalvedal.github.io/PumpSteer/Configuration)** – Detailed explanation of all integration settings.
@@ -38,7 +40,7 @@ PumpSteer installs from HACS (Home Assistant 2026.10 or older) or the built-in M
 
 ## 🔧 How it works
 
-PumpSteer calculates a **virtual outdoor temperature** based on electricity prices, indoor temperature, and weather forecasts.
+ASHP Flow Steer calculates a **virtual outdoor temperature** based on electricity prices, indoor temperature, and weather forecasts.
 
 It pushes this value to hardware (like an **Ohmigo** device) connected to your heat pump's outdoor sensor input, or to another Home Assistant target through the optional Generic Output System (for example Modbus or MQTT). The heat pump "sees" a different temperature and adjusts its performance accordingly — fully local, without cloud APIs.
 
@@ -46,7 +48,7 @@ An optional sidebar panel shows the current decision, the price plan for the nex
 
 ---
 
-If your heat pump accepts a flow temperature setpoint, PumpSteer can write that instead of a fake outdoor temperature. See [Flow setpoint mode](docs/FLOW_SETPOINT.md).
+If your heat pump accepts a flow temperature setpoint, ASHP Flow Steer can write that instead of a fake outdoor temperature. See [Flow setpoint mode](docs/FLOW_SETPOINT.md).
 
 ## ⚠️ Disclaimer
 

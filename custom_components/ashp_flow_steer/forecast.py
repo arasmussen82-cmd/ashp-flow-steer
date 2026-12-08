@@ -3,7 +3,7 @@ forecast.py
 
 This module provides two separate responsibilities:
 
-1. Forecast normalization for PumpSteer utility/control support
+1. Forecast normalization for ASHP Flow Steer utility/control support
 2. Thermal outlook analysis for diagnostics and observability
 
 CURRENT 2.2.x BEHAVIOR:
@@ -58,7 +58,7 @@ class ThermalOutlook:
     This structure provides diagnostic insight into upcoming thermal conditions,
     such as cold periods, warming trends, and precool risk.
 
-    In PumpSteer 2.2.x, preheat_worthwhile and preheat_strength are used
+    In ASHP Flow Steer 2.2.x, preheat_worthwhile and preheat_strength are used
     in block 5b of sensor.py to gate and scale the preheat boost.
     Other fields remain primarily diagnostic.
 
@@ -287,7 +287,7 @@ async def async_build_forecast(
     horizon_hours: int = 24,
 ) -> list[ForecastPoint]:
     """
-    Build a normalized hourly forecast for PumpSteer utility and diagnostics.
+    Build a normalized hourly forecast for ASHP Flow Steer utility and diagnostics.
 
     This function merges:
     - future weather forecast from a weather entity
@@ -356,7 +356,7 @@ def analyze_thermal_outlook(
     This function produces a richer thermal interpretation of the forecast,
     including trends, cold duration, effective temperature, and precool risk.
 
-    In PumpSteer 2.1.x, preheat_worthwhile and preheat_strength from this
+    In ASHP Flow Steer 2.1.x, preheat_worthwhile and preheat_strength from this
     function are used in block 5b to gate and scale the preheat boost.
     All other outputs remain diagnostic only.
 

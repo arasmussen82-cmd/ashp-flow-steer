@@ -3,7 +3,7 @@ from typing import Final, List
 
 _LOGGER = logging.getLogger(__name__)
 
-PUMPSTEER_VERSION: Final[str] = "2.3.0"
+ASHP_FLOW_STEER_VERSION: Final[str] = "2.3.0"
 
 # === TEMPERATURE INPUT QUALIFICATION ===
 # After a Home Assistant start, temperature inputs must report after the start
@@ -172,4 +172,4 @@ def validate_core_settings() -> None:
 
 
 validate_core_settings()
-_LOGGER.debug("PumpSteer settings loaded (version %s)", PUMPSTEER_VERSION)
+_LOGGER.debug("ASHP Flow Steer settings loaded (version %s)", ASHP_FLOW_STEER_VERSION)

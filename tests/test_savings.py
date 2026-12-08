@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from custom_components.pumpsteer.savings import (
+from custom_components.ashp_flow_steer.savings import (
     MAX_SAMPLE_SECONDS,
     SavingsEstimator,
     SavingsSample,

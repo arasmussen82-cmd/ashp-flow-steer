@@ -1,13 +1,13 @@
 # thermal_model.py
 
 """
-Empirical thermal model for PumpSteer.
+Empirical thermal model for ASHP Flow Steer.
 
-The model estimates the house's observed cooling response during PumpSteer braking.
+The model estimates the house's observed cooling response during ASHP Flow Steer braking.
 It deliberately learns only from relevant heating/braking periods; it is not intended
 to accumulate general year-round household telemetry.
 
-In PumpSteer 2.2.x the fitted model remains diagnostic with respect to control
+In ASHP Flow Steer 2.2.x the fitted model remains diagnostic with respect to control
 decisions. It can predict expected temperature drop and validate those predictions,
 but it does NOT directly change brake depth or state-machine decisions.
 """
@@ -33,7 +33,7 @@ _MAX_LEARNING_SAMPLES = 240
 # Fallback k if insufficient braking history exists.
 _FALLBACK_K = 0.05
 
-# Plausible range for k. During PumpSteer braking the heat pump is throttled,
+# Plausible range for k. During ASHP Flow Steer braking the heat pump is throttled,
 # not stopped (fake outdoor = real outdoor + BRAKE_DELTA_C), so the observed
 # effective k can be far below a true passive cooling constant.
 _K_MIN = 0.001

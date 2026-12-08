@@ -13,13 +13,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ha_test_stubs  # noqa: F401
 
-from custom_components.pumpsteer import sensor as sensor_module
-from custom_components.pumpsteer.electricity_price import (
+from custom_components.ashp_flow_steer import sensor as sensor_module
+from custom_components.ashp_flow_steer.electricity_price import (
     PRICE_EXPENSIVE,
     PRICE_NORMAL,
 )
-from custom_components.pumpsteer.sensor import MODE_PI, MODE_PREHEAT, PumpSteerSensor
-from custom_components.pumpsteer.settings import PREHEAT_HEADROOM_BY_AGGRESSIVENESS
+from custom_components.ashp_flow_steer.sensor import (
+    MODE_PI,
+    MODE_PREHEAT,
+    AshpFlowSteerSensor,
+)
+from custom_components.ashp_flow_steer.settings import (
+    PREHEAT_HEADROOM_BY_AGGRESSIVENESS,
+)
 
 
 class _DummyState:
@@ -63,7 +69,7 @@ def _make_sensor(indoor, aggressiveness=3):
             "preheat_boost_enabled": True,
         },
     )
-    return PumpSteerSensor(_DummyHass(indoor), entry)
+    return AshpFlowSteerSensor(_DummyHass(indoor), entry)
 
 
 def _run_preheat_cycle(sensor, monkeypatch, now):
@@ -103,7 +109,7 @@ def test_preheat_headroom_mapping_increases_with_saving_level():
 
 
 def test_headroom_factor_full_at_or_below_target():
-    factor = PumpSteerSensor._preheat_headroom_factor(
+    factor = AshpFlowSteerSensor._preheat_headroom_factor(
         indoor=20.5,
         target=21.0,
         headroom=0.7,
@@ -113,7 +119,7 @@ def test_headroom_factor_full_at_or_below_target():
 
 
 def test_headroom_factor_tapers_linearly_above_target():
-    factor = PumpSteerSensor._preheat_headroom_factor(
+    factor = AshpFlowSteerSensor._preheat_headroom_factor(
         indoor=21.35,
         target=21.0,
         headroom=0.7,
@@ -123,7 +129,7 @@ def test_headroom_factor_tapers_linearly_above_target():
 
 
 def test_headroom_factor_zero_at_ceiling():
-    factor = PumpSteerSensor._preheat_headroom_factor(
+    factor = AshpFlowSteerSensor._preheat_headroom_factor(
         indoor=21.7,
         target=21.0,
         headroom=0.7,

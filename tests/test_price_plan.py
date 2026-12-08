@@ -2,9 +2,9 @@
 
 from datetime import datetime, timedelta, timezone
 
-from custom_components.pumpsteer.sensor import PumpSteerSensor
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
-build = PumpSteerSensor._build_price_plan
+build = AshpFlowSteerSensor._build_price_plan
 TZ = timezone(timedelta(hours=1))
 
 

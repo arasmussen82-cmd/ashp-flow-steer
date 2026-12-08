@@ -74,16 +74,16 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up PumpSteer number entities."""
+    """Set up ASHP Flow Steer number entities."""
     entities = [
-        PumpSteerNumberEntity(entry, description) for description in NUMBER_ENTITIES
+        AshpFlowSteerNumberEntity(entry, description) for description in NUMBER_ENTITIES
     ]
-    _LOGGER.debug("Adding %s PumpSteer number entities", len(entities))
+    _LOGGER.debug("Adding %s ASHP Flow Steer number entities", len(entities))
     async_add_entities(entities)
 
 
-class PumpSteerNumberEntity(RestoreNumber, NumberEntity):
-    """PumpSteer number entity."""
+class AshpFlowSteerNumberEntity(RestoreNumber, NumberEntity):
+    """ASHP Flow Steer number entity."""
 
     _attr_has_entity_name = False
 
@@ -97,14 +97,14 @@ class PumpSteerNumberEntity(RestoreNumber, NumberEntity):
         self._entry = entry
 
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
-        self._attr_name = f"PumpSteer {description.name}"
+        self._attr_name = f"ASHP Flow Steer {description.name}"
         self._attr_native_value = DEFAULT_VALUES[description.key]
 
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="PumpSteer",
+            name="ASHP Flow Steer",
             manufacturer="Johan Alvedal",
-            model="PumpSteer",
+            model="ASHP Flow Steer",
         )
 
     @property

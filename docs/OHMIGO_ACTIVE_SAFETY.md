@@ -16,10 +16,10 @@ nav_order: 8
 
 ---
 
-This page describes how PumpSteer keeps an Ohmigo receiver in ACTIVE mode, and why
+This page describes how ASHP Flow Steer keeps an Ohmigo receiver in ACTIVE mode, and why
 ACTIVE is only renewed after a validated temperature write. It applies to installations
 that use **Ohmigo Push** together with the optional **Ohmigo Relay Guard**
-(`switch.pumpsteer_ohmigo_relay_guard`). PI regulation, comfort protection and
+(`switch.ashp_flow_steer_ohmigo_relay_guard`). PI regulation, comfort protection and
 temperature source selection are not affected.
 
 ---
@@ -55,14 +55,14 @@ communication loss or power loss, and a 900-second MQTT watchdog that requires r
 ACTIVE commands. The manufacturer reports the same safety feature for G2.
 
 {: .important }
-Automatic BYPASS is implemented by the **hardware**, not by PumpSteer. The tests model
+Automatic BYPASS is implemented by the **hardware**, not by ASHP Flow Steer. The tests model
 that contract; they are not firmware or physical-device tests.
 
 - Use the default **five-minute output interval** for margin below 900 seconds. Guard
   rejects invalid intervals and intervals of 15 minutes or more without changing your
   settings. Intervals just below 15 minutes still leave too little margin for delays.
 - No extra watchdog, polling loop, entity or persistent state is added. In normal
-  operation PumpSteer sends seven temperature and seven ACTIVE commands per 30 minutes,
+  operation ASHP Flow Steer sends seven temperature and seven ACTIVE commands per 30 minutes,
   including the initial pair.
 - Awaiting the HA number service guarantees dispatch order, not that the device applied
   the value. MQTT delivery and physical application are not proved by a successful

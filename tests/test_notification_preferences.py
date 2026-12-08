@@ -12,8 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ha_test_stubs  # noqa: F401
 
-from custom_components.pumpsteer import notify
-from custom_components.pumpsteer.const import (
+from custom_components.ashp_flow_steer import notify
+from custom_components.ashp_flow_steer.const import (
     NOTIFICATION_COOLDOWN_OPTION,
     NOTIFICATION_LEVEL_OPTION,
 )
@@ -22,9 +22,9 @@ from custom_components.pumpsteer.const import (
 class _Registry:
     def async_get_entity_id(self, domain, _platform, _unique_id):
         if domain == "sensor":
-            return "sensor.pumpsteer"
+            return "sensor.ashp_flow_steer"
         if domain == "switch":
-            return "switch.pumpsteer_notifications"
+            return "switch.ashp_flow_steer_notifications"
         return None
 
 
@@ -33,7 +33,7 @@ class _FakeStates:
         self.notification_switch = "on"
 
     def get(self, entity_id):
-        if entity_id == "switch.pumpsteer_notifications":
+        if entity_id == "switch.ashp_flow_steer_notifications":
             return SimpleNamespace(state=self.notification_switch)
         return None
 

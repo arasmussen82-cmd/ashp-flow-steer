@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.pumpsteer import ohmigo
+from custom_components.ashp_flow_steer import ohmigo
 
 
 class _FakeServices:

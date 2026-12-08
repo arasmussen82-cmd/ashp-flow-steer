@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.pumpsteer.sensor import PumpSteerSensor
-from custom_components.pumpsteer.thermal_model import ThermalModel
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
+from custom_components.ashp_flow_steer.thermal_model import ThermalModel
 
 _START = datetime(2026, 11, 26, 14, 15, tzinfo=timezone.utc)
 
@@ -117,7 +117,7 @@ def test_expected_drop_rate_is_k_times_delta_and_none_when_unfitted():
 
 
 def test_sensor_exposes_new_thermal_attributes():
-    sensor = PumpSteerSensor(
+    sensor = AshpFlowSteerSensor(
         SimpleNamespace(states=SimpleNamespace(get=lambda _: None)),
         SimpleNamespace(entry_id="thermal-scale-test", data={}, options={}),
     )

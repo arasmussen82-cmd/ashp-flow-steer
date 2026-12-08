@@ -416,7 +416,7 @@ class OhmigoRelayGuard:
 
             logbook.async_log_entry(
                 self.hass,
-                name="PumpSteer",
+                name="ASHP Flow Steer",
                 message=(
                     "Ohmigo Relay Guard restored Active "
                     f"on attempt {attempt} (trigger={reason})"

@@ -17,25 +17,25 @@ nav_order: 4
 ---
 
 {: .important }
-The YAML examples below are based on a real PumpSteer installation and may need to be
+The YAML examples below are based on a real ASHP Flow Steer installation and may need to be
 adapted to match your setup. In particular, replace any entity IDs that are specific
 to this installation (such as `sensor.elpris_spot_avgifter` and `sensor.temperatur_nu`)
-with your own entity IDs. All PumpSteer-owned entities (prefixed `sensor.pumpsteer`,
-`number.pumpsteer`, `switch.pumpsteer`, `datetime.pumpsteer`) are registered
+with your own entity IDs. All ASHP Flow Steer-owned entities (prefixed `sensor.ashp_flow_steer`,
+`number.ashp_flow_steer`, `switch.ashp_flow_steer`, `datetime.ashp_flow_steer`) are registered
 automatically. They match a new installation; installations first set up with an older
-PumpSteer version may keep earlier IDs (for example `number.pumpsteer_house_inertia`
-instead of `number.pumpsteer_brake_ramp_time`).
+ASHP Flow Steer version may keep earlier IDs (for example `number.ashp_flow_steer_house_inertia`
+instead of `number.ashp_flow_steer_brake_ramp_time`).
 
 ---
 
 ## Built-in sidebar panel
 
-PumpSteer can add its own page to the Home Assistant sidebar. No custom cards
+ASHP Flow Steer can add its own page to the Home Assistant sidebar. No custom cards
 or HACS frontend plugins are needed, and it works fully locally.
 
-**Enable it:** Settings → Devices & services → PumpSteer → Configure →
-**Show PumpSteer panel in the sidebar**. Turning the option off removes the page.
-The panel is display only: settings changed there use the normal PumpSteer
+**Enable it:** Settings → Devices & services → ASHP Flow Steer → Configure →
+**Show ASHP Flow Steer panel in the sidebar**. Turning the option off removes the page.
+The panel is display only: settings changed there use the normal ASHP Flow Steer
 number and switch entities.
 
 The page shows:
@@ -43,7 +43,7 @@ The page shows:
 - the signal sent to the heat pump next to the real outdoor temperature
 - indoor vs target temperature, current price and P30/P80 class
 - price bars for the next 24 hours (from the `price_plan` attribute on
-  `sensor.pumpsteer`) with the expected action per slot
+  `sensor.ashp_flow_steer`) with the expected action per slot
 - a plain-language explanation of the current mode
 - the **Estimated Savings** chart (7 days, 30 days, year) — beta, see below
 - a comfort history chart (indoor vs target with brake/preheat periods)
@@ -52,7 +52,7 @@ The page shows:
 
 Turning on holiday mode from the panel asks for confirmation first, since it
 lowers the target to 17 °C. The dialog can also schedule a period using
-`datetime.pumpsteer_holiday_start` / `datetime.pumpsteer_holiday_end`.
+`datetime.ashp_flow_steer_holiday_start` / `datetime.ashp_flow_steer_holiday_end`.
 
 If the page looks outdated after an update, reload the browser (the panel file
 is cache-busted on its modification time, but some browsers hold on to it).
@@ -65,8 +65,8 @@ Estimated Savings is a **beta** feature. The method and the default
 attribute `beta: true`. If you don't want it, disable the entity under
 Settings → Entities; the panel then hides the savings section.
 
-`sensor.pumpsteer_estimated_savings` is an **estimate, not a measurement**. Nobody
-can observe the same day without PumpSteer. The sensor never affects control.
+`sensor.ashp_flow_steer_estimated_savings` is an **estimate, not a measurement**. Nobody
+can observe the same day without ASHP Flow Steer. The sensor never affects control.
 
 For every control cycle:
 
@@ -116,22 +116,22 @@ and Nordpool config entry IDs with your own before using them.
 ### `packages.yaml`
 
 A Home Assistant [package file](https://www.home-assistant.io/docs/configuration/packages/)
-that adds helper template sensors on top of the built-in PumpSteer entities:
+that adds helper template sensors on top of the built-in ASHP Flow Steer entities:
 
 | Sensor | Description |
 |---|---|
-| `sensor.pumpsteer_operating_mode` | Human-readable mode with icon (Regulating / Saving / Pre-heating / etc.) |
-| `sensor.pumpsteer_status` | One-line status summary with emoji |
-| `sensor.pumpsteer_price` | Price category as readable text (Cheap / Normal / Expensive) |
-| `sensor.pumpsteer_temperature_difference` | Indoor vs target temperature delta |
-| `sensor.pumpsteer_fake_temp_delta` | Virtual vs real outdoor temperature delta |
-| `sensor.pumpsteer_brake_factor` | Brake factor as percentage (0–100 %) |
-| `sensor.pumpsteer_is_saving` | Boolean — true when in braking, brake_hold, pre_braking, or preheating mode |
-| `sensor.pumpsteer_holiday_status` | Holiday mode state with scheduled start/end times |
-| `sensor.pumpsteer_price_thresholds` | P30/P80 thresholds as a readable string |
+| `sensor.ashp_flow_steer_operating_mode` | Human-readable mode with icon (Regulating / Saving / Pre-heating / etc.) |
+| `sensor.ashp_flow_steer_status` | One-line status summary with emoji |
+| `sensor.ashp_flow_steer_price` | Price category as readable text (Cheap / Normal / Expensive) |
+| `sensor.ashp_flow_steer_temperature_difference` | Indoor vs target temperature delta |
+| `sensor.ashp_flow_steer_fake_temp_delta` | Virtual vs real outdoor temperature delta |
+| `sensor.ashp_flow_steer_brake_factor` | Brake factor as percentage (0–100 %) |
+| `sensor.ashp_flow_steer_is_saving` | Boolean — true when in braking, brake_hold, pre_braking, or preheating mode |
+| `sensor.ashp_flow_steer_holiday_status` | Holiday mode state with scheduled start/end times |
+| `sensor.ashp_flow_steer_price_thresholds` | P30/P80 thresholds as a readable string |
 
 Add it to your HA config by placing the file in your `packages/` folder (for example as
-`packages/pumpsteer.yaml`) and adding
+`packages/ashp_flow_steer.yaml`) and adding
 this to `configuration.yaml` if not already present:
 
 ```yaml
@@ -156,12 +156,12 @@ This package requires the built-in [Nord Pool integration](https://www.home-assi
 with your own Nordpool config entry ID, found under
 **Settings → Devices & Services → Nordpool → Configure**.
 
-### `pumpsteer_cards_for_lovelace`
+### `ashp_flow_steer_cards_for_lovelace`
 
 A complete Lovelace dashboard layout including:
 
 - Glance card with mode, price category and saving status
-- Settings panel with all PumpSteer controls
+- Settings panel with all ASHP Flow Steer controls
 - Status details card (P30/P80, brake factor, heating demand)
 - Temperature history chart (virtual vs real outdoor)
 - Price vs P30/P80 chart (mini-graph-card)
@@ -176,43 +176,43 @@ A dashboard view for the Nord Pool price sensors created by `nordpool.yaml`.
 
 ---
 
-## PumpSteer entities reference
+## ASHP Flow Steer entities reference
 
 ### Sensors
 
 | Entity | State | Key attributes |
 |---|---|---|
-| `sensor.pumpsteer` | Fake outdoor temperature (°C) | `mode`, `price_category`, `current_price`, `current_price_unit`, `brake_factor`, `heating_demand_c`, `p30`, `p80`, `indoor_temperature`, `outdoor_temperature`, `minutes_until_expensive`, `price_offset_c`, `price_reference`, `price_plan`, `status`, `last_updated` |
-| `sensor.pumpsteer_thermal_outlook` | `preheat` / `precool` / `idle` | `preheat_worthwhile`, `preheat_strength`, `expected_drop_c`, `warming_trend`, `cooling_trend`, `precool_risk`, `night_min_temp`, `day_max_temp` |
-| `sensor.pumpsteer_indoor_temperature` | Validated indoor temperature used for control (°C) | — |
-| `sensor.pumpsteer_outdoor_temperature` | Validated real outdoor temperature used for control (°C) | — |
-| `sensor.pumpsteer_estimated_savings` | Accumulated estimated value (currency) — beta | `reduced_kwh`, `added_kwh`, `kwh_per_c_hour`, `method`, `beta` |
+| `sensor.ashp_flow_steer` | Fake outdoor temperature (°C) | `mode`, `price_category`, `current_price`, `current_price_unit`, `brake_factor`, `heating_demand_c`, `p30`, `p80`, `indoor_temperature`, `outdoor_temperature`, `minutes_until_expensive`, `price_offset_c`, `price_reference`, `price_plan`, `status`, `last_updated` |
+| `sensor.ashp_flow_steer_thermal_outlook` | `preheat` / `precool` / `idle` | `preheat_worthwhile`, `preheat_strength`, `expected_drop_c`, `warming_trend`, `cooling_trend`, `precool_risk`, `night_min_temp`, `day_max_temp` |
+| `sensor.ashp_flow_steer_indoor_temperature` | Validated indoor temperature used for control (°C) | — |
+| `sensor.ashp_flow_steer_outdoor_temperature` | Validated real outdoor temperature used for control (°C) | — |
+| `sensor.ashp_flow_steer_estimated_savings` | Accumulated estimated value (currency) — beta | `reduced_kwh`, `added_kwh`, `kwh_per_c_hour`, `method`, `beta` |
 
 ### Numbers
 
 | Entity | Description |
 |---|---|
-| `number.pumpsteer_target_temperature` | Target indoor temperature |
-| `number.pumpsteer_summer_mode_threshold` | Summer mode activation temperature |
-| `number.pumpsteer_saving_level` | Aggressiveness / saving level (0–5) |
-| `number.pumpsteer_brake_ramp_time` | Brake ramp time (house inertia) |
+| `number.ashp_flow_steer_target_temperature` | Target indoor temperature |
+| `number.ashp_flow_steer_summer_mode_threshold` | Summer mode activation temperature |
+| `number.ashp_flow_steer_saving_level` | Aggressiveness / saving level (0–5) |
+| `number.ashp_flow_steer_brake_ramp_time` | Brake ramp time (house inertia) |
 
 ### Switches
 
 | Entity | Description |
 |---|---|
-| `switch.pumpsteer_preheat_boost` | Preheat boost on/off |
-| `switch.pumpsteer_notifications` | Price notifications on/off |
-| `switch.pumpsteer_holiday_mode` | Holiday mode on/off |
-| `switch.pumpsteer_ohmigo_push` | Ohmigo push on/off |
-| `switch.pumpsteer_ohmigo_relay_guard` | Optional Active/Bypass relay recovery guard; only exists when a relay is configured |
+| `switch.ashp_flow_steer_preheat_boost` | Preheat boost on/off |
+| `switch.ashp_flow_steer_notifications` | Price notifications on/off |
+| `switch.ashp_flow_steer_holiday_mode` | Holiday mode on/off |
+| `switch.ashp_flow_steer_ohmigo_push` | Ohmigo push on/off |
+| `switch.ashp_flow_steer_ohmigo_relay_guard` | Optional Active/Bypass relay recovery guard; only exists when a relay is configured |
 
 ### Datetime helpers
 
 | Entity | Description |
 |---|---|
-| `datetime.pumpsteer_holiday_start` | Holiday start (auto-activates holiday mode) |
-| `datetime.pumpsteer_holiday_end` | Holiday end (auto-deactivates holiday mode) |
+| `datetime.ashp_flow_steer_holiday_start` | Holiday start (auto-activates holiday mode) |
+| `datetime.ashp_flow_steer_holiday_end` | Holiday end (auto-deactivates holiday mode) |
 
 ---
 
@@ -236,11 +236,11 @@ cards:
         show_state: true
         columns: 3
         entities:
-          - entity: sensor.pumpsteer_operating_mode
+          - entity: sensor.ashp_flow_steer_operating_mode
             name: Mode
-          - entity: sensor.pumpsteer_price
+          - entity: sensor.ashp_flow_steer_price
             name: Price
-          - entity: sensor.pumpsteer_brake_factor
+          - entity: sensor.ashp_flow_steer_brake_factor
             name: Brake
   - type: vertical-stack
     cards:
@@ -248,29 +248,29 @@ cards:
         title: Settings
         show_header_toggle: false
         entities:
-          - entity: number.pumpsteer_target_temperature
+          - entity: number.ashp_flow_steer_target_temperature
             name: Target Temperature
             icon: mdi:thermometer
-          - entity: number.pumpsteer_saving_level
+          - entity: number.ashp_flow_steer_saving_level
             name: Aggressiveness (0 = Off, 5 = Max)
             icon: mdi:lightning-bolt-circle
-          - entity: number.pumpsteer_summer_mode_threshold
+          - entity: number.ashp_flow_steer_summer_mode_threshold
             name: Summer Threshold
             icon: mdi:weather-sunny
-          - entity: number.pumpsteer_brake_ramp_time
+          - entity: number.ashp_flow_steer_brake_ramp_time
             icon: mdi:home-thermometer
-          - entity: switch.pumpsteer_notifications
+          - entity: switch.ashp_flow_steer_notifications
             name: Notifications
-          - entity: switch.pumpsteer_ohmigo_push
+          - entity: switch.ashp_flow_steer_ohmigo_push
             name: Ohmigo Push
-          - entity: switch.pumpsteer_preheat_boost
-          - entity: datetime.pumpsteer_holiday_start
+          - entity: switch.ashp_flow_steer_preheat_boost
+          - entity: datetime.ashp_flow_steer_holiday_start
             name: Holiday Start
-          - entity: datetime.pumpsteer_holiday_end
+          - entity: datetime.ashp_flow_steer_holiday_end
             name: Holiday End
-          - entity: switch.pumpsteer_holiday_mode
+          - entity: switch.ashp_flow_steer_holiday_mode
             name: Holiday Mode
-          - entity: sensor.pumpsteer_thermal_outlook
+          - entity: sensor.ashp_flow_steer_thermal_outlook
   - type: custom:mini-graph-card
     name: Price vs P30 / P80 (12h)
     hours_to_show: 12
@@ -286,11 +286,11 @@ cards:
       - entity: sensor.elpris_spot_avgifter  # ← replace with your price entity
         name: Price
         show_state: true
-      - entity: sensor.pumpsteer
+      - entity: sensor.ashp_flow_steer
         attribute: p30
         name: P30
         show_state: true
-      - entity: sensor.pumpsteer
+      - entity: sensor.ashp_flow_steer
         attribute: p80
         name: P80
         show_state: true
@@ -309,47 +309,47 @@ Replace `sensor.elpris_spot_avgifter` with your electricity price entity ID.
 type: grid
 cards:
   - type: entities
-    title: PumpSteer Data
+    title: ASHP Flow Steer Data
     entities:
       - type: attribute
-        entity: sensor.pumpsteer
+        entity: sensor.ashp_flow_steer
         attribute: status
         name: Status
         icon: mdi:check-circle
       - type: attribute
-        entity: sensor.pumpsteer
+        entity: sensor.ashp_flow_steer
         attribute: mode
         name: Mode
         icon: mdi:cog
       - type: attribute
-        entity: sensor.pumpsteer
+        entity: sensor.ashp_flow_steer
         attribute: price_category
         name: Price Category
         icon: mdi:tag
-      - entity: sensor.pumpsteer
+      - entity: sensor.ashp_flow_steer
         icon: mdi:thermometer-chevron-down
         name: Virtual Outdoor Temperature
         secondary_info: last-changed
       - type: attribute
-        entity: sensor.pumpsteer
+        entity: sensor.ashp_flow_steer
         attribute: indoor_temperature
         name: Indoor Temperature
         suffix: °C
         icon: mdi:home-thermometer
       - type: attribute
-        entity: sensor.pumpsteer
+        entity: sensor.ashp_flow_steer
         attribute: outdoor_temperature
         name: Outdoor Temperature
         suffix: °C
         icon: mdi:thermometer
       - type: attribute
-        entity: sensor.pumpsteer
+        entity: sensor.ashp_flow_steer
         attribute: p30
         name: Price P30 Today
         suffix: SEK/kWh
         icon: mdi:chart-bell-curve
       - type: attribute
-        entity: sensor.pumpsteer
+        entity: sensor.ashp_flow_steer
         attribute: p80
         name: Price P80 Today
         suffix: SEK/kWh
@@ -358,22 +358,22 @@ cards:
         name: Price Now
         secondary_info: last-changed
       - type: attribute
-        entity: sensor.pumpsteer
+        entity: sensor.ashp_flow_steer
         attribute: last_updated
         name: Last Updated
         icon: mdi:clock-outline
       - type: attribute
-        entity: sensor.pumpsteer
+        entity: sensor.ashp_flow_steer
         attribute: minutes_until_expensive
         name: Minutes to Expensive
         icon: mdi:chart-bell-curve
         suffix: min
   - type: custom:mini-graph-card
-    name: Real vs PumpSteer Temperatures
+    name: Real vs ASHP Flow Steer Temperatures
     icon: mdi:thermometer-lines
     entities:
-      - entity: sensor.pumpsteer
-        name: PumpSteer Temp
+      - entity: sensor.ashp_flow_steer
+        name: ASHP Flow Steer Temp
         color: "#e87d0d"
         show_state: true
       - entity: sensor.temperatur_nu  # ← replace with your outdoor temp entity
@@ -402,9 +402,9 @@ Add this to `configuration.yaml` or a package file:
 ```yaml
 template:
   - sensor:
-      - name: PumpSteer Mode Color
+      - name: ASHP Flow Steer Mode Color
         state: >
-          {% set mode = state_attr('sensor.pumpsteer', 'mode') %}
+          {% set mode = state_attr('sensor.ashp_flow_steer', 'mode') %}
           {% if mode == 'braking' %} red
           {% elif mode == 'brake_hold' %} amber
           {% elif mode == 'pre_braking' %} orange

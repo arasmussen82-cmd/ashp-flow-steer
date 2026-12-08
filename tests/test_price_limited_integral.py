@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.pumpsteer import sensor as sensor_module
-from custom_components.pumpsteer.sensor import PumpSteerSensor
+from custom_components.ashp_flow_steer import sensor as sensor_module
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
 
 @pytest.fixture(params=[False, True], ids=["normal_target", "holiday_target"])
@@ -31,7 +31,7 @@ def setup_sensor(monkeypatch, request):
             "switch.holiday" if unique_id.endswith("_holiday_mode") else None
         )
     )
-    from custom_components.pumpsteer import holiday as holiday_module
+    from custom_components.ashp_flow_steer import holiday as holiday_module
 
     monkeypatch.setattr(holiday_module.er, "async_get", lambda hass: registry)
     entry = SimpleNamespace(
@@ -48,7 +48,7 @@ def setup_sensor(monkeypatch, request):
             "preheat_boost_enabled": False,
         },
     )
-    return PumpSteerSensor(
+    return AshpFlowSteerSensor(
         SimpleNamespace(states=SimpleNamespace(get=states.get)), entry
     ), states
 

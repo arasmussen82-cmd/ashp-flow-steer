@@ -7,8 +7,11 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.pumpsteer.electricity_price import PRICE_CHEAP, PRICE_EXPENSIVE
-from custom_components.pumpsteer.sensor import PumpSteerSensor
+from custom_components.ashp_flow_steer.electricity_price import (
+    PRICE_CHEAP,
+    PRICE_EXPENSIVE,
+)
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
 
 def _sensor(today, tomorrow=None, raw=False):
@@ -28,7 +31,7 @@ def _sensor(today, tomorrow=None, raw=False):
         data={},
         options={"electricity_price_entity": "sensor.price"},
     )
-    return PumpSteerSensor(hass, entry)
+    return AshpFlowSteerSensor(hass, entry)
 
 
 def _prices(sensor, now=None):
@@ -245,7 +248,7 @@ def test_invalid_today_enters_safe_mode_in_real_update(monkeypatch):
     sensor._config_entry.options.update(
         indoor_temp_entity="sensor.indoor", real_outdoor_entity="sensor.outdoor"
     )
-    from custom_components.pumpsteer import sensor as sensor_module
+    from custom_components.ashp_flow_steer import sensor as sensor_module
 
     monkeypatch.setattr(
         sensor_module.dt_util,

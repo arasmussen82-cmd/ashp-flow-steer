@@ -195,7 +195,7 @@ Stopping all extra heat exactly at target wastes some of that thermal storage
 opportunity. Allowing unlimited over-temperature would do the opposite: it could spend
 cheap electricity on heat that is not needed and reduce comfort.
 
-The saving level already expresses how strongly the user wants PumpSteer to trade
+The saving level already expresses how strongly the user wants ASHP Flow Steer to trade
 temperature variation for cost optimization, so the same intent should bound both the
 lower comfort floor and the upper preheat allowance.
 
@@ -266,7 +266,7 @@ The hard comfort floor remains authoritative regardless of any future model assi
 
 ## Output-path Safety
 
-### Why Ohmigo Relay Guard is separate from PumpSteer control
+### Why Ohmigo Relay Guard is separate from ASHP Flow Steer control
 
 **Decision:** Relay Guard may recover a configured physical Active/Bypass relay, but it
 must not participate in PI, price classification, forecast decisions or virtual
@@ -275,8 +275,8 @@ temperature calculation.
 **Reasoning:** These are different responsibilities:
 
 ```text
-PumpSteer control → calculates virtual outdoor temperature
-Ohmigo Push       → decides whether PumpSteer sends it
+ASHP Flow Steer control → calculates virtual outdoor temperature
+Ohmigo Push       → decides whether ASHP Flow Steer sends it
 Relay Guard       → keeps the configured Active signal path available
 ```
 
@@ -285,7 +285,7 @@ reports on and the relay explicitly reports off. Unknown/unavailable state never
 a command. A successful service call is not success until the relay itself reports on.
 
 This separation also explains why `safe_mode` alone does not disable Relay Guard:
-PumpSteer may still be forwarding the real outdoor temperature through the same physical
+ASHP Flow Steer may still be forwarding the real outdoor temperature through the same physical
 Active path.
 
 ### Why short safe-mode outages keep controller memory
@@ -311,7 +311,7 @@ describes the house, so the controller starts clean.
 ### Why the sidebar panel and Estimated Savings are observational and opt-in
 
 **Decision:** The sidebar panel is off by default and display only; settings changed
-there go through the normal PumpSteer number and switch entities. The Estimated Savings
+there go through the normal ASHP Flow Steer number and switch entities. The Estimated Savings
 sensor receives samples from the controller but nothing in the control loop reads it.
 
 **Reasoning:** The control loop must stay explainable from its inputs alone. A UI or a
@@ -320,7 +320,7 @@ outside the loop also means a frontend failure or a poor savings assumption can 
 change heating behavior: the panel is loaded lazily and a failure only logs a warning.
 
 **Why savings is an estimate and marked beta:** Nobody can observe the same day without
-PumpSteer. The sensor values only the *shift* of energy in time against today's mean
+ASHP Flow Steer. The sensor values only the *shift* of energy in time against today's mean
 price, using a user-tunable `savings_kwh_per_c_hour` assumption. That keeps it
 conservative and explainable, but it is not a measurement, so it carries `beta: true`
 and can be disabled like any entity.
@@ -337,7 +337,7 @@ control branches and passes through the real outdoor temperature unchanged.
 **Reasoning:**
 In summer, the heat pump may be in passive cooling or off entirely. Any fake temperature
 offset — whether from PI, brake, or preheat — is meaningless or harmful. The heat
-pump's own summer logic handles this correctly; PumpSteer should stay completely out
+pump's own summer logic handles this correctly; ASHP Flow Steer should stay completely out
 of the way.
 
 Once required indoor/outdoor and price inputs have been validated, summer mode is

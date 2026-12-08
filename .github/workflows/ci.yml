@@ -56,12 +56,12 @@ jobs:
       - name: Run critical error checks
         run: |
           # Kör bara kritiska fel som kan orsaka runtime-problem
-          flake8 custom_components/pumpsteer --select=E9,F63,F7,F82,F401
+          flake8 custom_components/ashp_flow_steer --select=E9,F63,F7,F82,F401
           
       - name: Run relaxed style checks (warnings only)
         run: |
           # Kör alla stilkontroller men låt jobbet fortsätta även vid varningar
-          flake8 custom_components/pumpsteer \
+          flake8 custom_components/ashp_flow_steer \
             --ignore=E203,E501,W503,W504,E131,E122,E303,W293 \
             --max-line-length=120 \
             --exit-zero || echo "Style warnings found but not blocking build"
@@ -72,7 +72,7 @@ jobs:
           python -c "
           import ast, os, sys
           failed = False
-          for root, dirs, files in os.walk('custom_components/pumpsteer'):
+          for root, dirs, files in os.walk('custom_components/ashp_flow_steer'):
               for file in files:
                   if file.endswith('.py'):
                       filepath = os.path.join(root, file)
@@ -129,13 +129,13 @@ jobs:
       - name: Critical validation for release
         run: |
           # Vid release: bara kritiska fel som kan orsaka problem
-          flake8 custom_components/pumpsteer --select=E9,F63,F7,F82,F401
+          flake8 custom_components/ashp_flow_steer --select=E9,F63,F7,F82,F401
           
       - name: Syntax validation for release
         run: |
           python -c "
           import ast, os, sys
-          for root, dirs, files in os.walk('custom_components/pumpsteer'):
+          for root, dirs, files in os.walk('custom_components/ashp_flow_steer'):
               for file in files:
                   if file.endswith('.py'):
                       filepath = os.path.join(root, file)
@@ -155,7 +155,7 @@ jobs:
       - name: Create ZIP for release
         run: |
           cd custom_components
-          zip -r ../pumpsteer.zip pumpsteer/
+          zip -r ../ashp_flow_steer.zip ashp_flow_steer/
           
       - name: Upload release asset
         uses: actions/upload-release-asset@v1
@@ -163,12 +163,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./pumpsteer.zip
-          asset_name: pumpsteer.zip
+          asset_path: ./ashp_flow_steer.zip
+          asset_name: ashp_flow_steer.zip
           asset_content_type: application/zip
           
       - name: Clean up
-        run: rm -f pumpsteer.zip
+        run: rm -f ashp_flow_steer.zip
 
       - name: Revert release to draft on failure
         # The release is already public when this job runs. If any check fails,

@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.pumpsteer.sensor import PumpSteerSensor
-from custom_components.pumpsteer.thermal_model import ThermalModel
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
+from custom_components.ashp_flow_steer.thermal_model import ThermalModel
 
 
 _START = datetime(2026, 10, 12, 11, 0, tzinfo=timezone.utc)
@@ -21,7 +21,7 @@ def _feed_cooling(model: ThermalModel, minutes: int) -> None:
 
 
 def _sensor():
-    return PumpSteerSensor(
+    return AshpFlowSteerSensor(
         SimpleNamespace(states=SimpleNamespace(get=lambda _: None)),
         SimpleNamespace(entry_id="thermal-confidence-test", data={}, options={}),
     )

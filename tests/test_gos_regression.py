@@ -1,7 +1,7 @@
 import asyncio
 from pathlib import Path
 
-from custom_components.pumpsteer import ohmigo
+from custom_components.ashp_flow_steer import ohmigo
 
 
 class _FakeServices:
@@ -42,7 +42,7 @@ class _FakeTemplate:
 
 def test_gos_options_fields_are_exposed():
     """Keep all legacy GOS option keys visible in the options flow."""
-    source = Path("custom_components/pumpsteer/options_flow.py").read_text()
+    source = Path("custom_components/ashp_flow_steer/options_flow.py").read_text()
 
     assert '"modbus_service"' in source
     assert '"modbus_payload_template"' in source

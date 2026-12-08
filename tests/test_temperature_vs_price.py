@@ -1,5 +1,5 @@
 """
-PumpSteer – Komplett testsvit mot nuvarande arkitektur.
+ASHP Flow Steer – Komplett testsvit mot nuvarande arkitektur.
 
 Nya tester i denna version:
   - PI-integral resettas vid aggressiveness=0 (FIX)
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ha_test_stubs  # noqa: F401 — måste importeras före alla HA-moduler
 
-from custom_components.pumpsteer.electricity_price import (
+from custom_components.ashp_flow_steer.electricity_price import (
     PRICE_CHEAP,
     PRICE_EXPENSIVE,
     PRICE_NORMAL,
@@ -29,12 +29,12 @@ from custom_components.pumpsteer.electricity_price import (
     compute_price_thresholds,
     filter_short_peaks,
 )
-from custom_components.pumpsteer.settings import (
+from custom_components.ashp_flow_steer.settings import (
     ABSOLUTE_CHEAP_LIMIT,
     COMFORT_FLOOR_BY_AGGRESSIVENESS,
     PREHEAT_ON_MISSING_FORECAST,
 )
-from custom_components.pumpsteer.utils import (
+from custom_components.ashp_flow_steer.utils import (
     compute_price_slot_index,
     detect_price_interval_minutes,
     get_price_window_for_hours,
@@ -356,7 +356,7 @@ def test_comfort_floor_increases():
 
 
 def test_pi_heats_when_cold():
-    from custom_components.pumpsteer.control import PIController
+    from custom_components.ashp_flow_steer.control import PIController
 
     pi = PIController()
     result = pi.compute(
@@ -373,7 +373,7 @@ def test_pi_heats_when_cold():
 
 
 def test_pi_zero_at_target():
-    from custom_components.pumpsteer.control import PIController
+    from custom_components.ashp_flow_steer.control import PIController
 
     pi = PIController()
     result = pi.compute(
@@ -389,7 +389,7 @@ def test_pi_zero_at_target():
 
 
 def test_pi_integral_builds():
-    from custom_components.pumpsteer.control import PIController
+    from custom_components.ashp_flow_steer.control import PIController
 
     pi = PIController()
     pi.compute(
@@ -405,7 +405,7 @@ def test_pi_integral_builds():
 
 
 def test_pi_integral_frozen_during_braking():
-    from custom_components.pumpsteer.control import PIController
+    from custom_components.ashp_flow_steer.control import PIController
 
     pi = PIController()
     t = now_utc()
@@ -435,7 +435,7 @@ def test_pi_integral_frozen_during_braking():
 
 
 def test_pi_integral_decays():
-    from custom_components.pumpsteer.control import PIController
+    from custom_components.ashp_flow_steer.control import PIController
 
     pi = PIController()
     t = now_utc()
@@ -466,7 +466,7 @@ def test_pi_integral_decays():
 
 
 def test_pi_clamped():
-    from custom_components.pumpsteer.control import PIController
+    from custom_components.ashp_flow_steer.control import PIController
 
     pi = PIController()
     result = pi.compute(
@@ -483,7 +483,7 @@ def test_pi_clamped():
 
 
 def test_pi_reset():
-    from custom_components.pumpsteer.control import PIController
+    from custom_components.ashp_flow_steer.control import PIController
 
     pi = PIController()
     t = now_utc()
@@ -503,7 +503,7 @@ def test_pi_reset():
 
 def test_pi_all_zero_gains_no_crash():
     """FIX edge case: kp=ki=kd=0 ska ge offset=0.0 utan krasch."""
-    from custom_components.pumpsteer.control import PIController
+    from custom_components.ashp_flow_steer.control import PIController
 
     pi = PIController()
     result = pi.compute(
@@ -525,9 +525,9 @@ def test_pi_all_zero_gains_no_crash():
 
 
 def test_safe_mode_passthrough():
-    from custom_components.pumpsteer.sensor import MODE_SAFE, PumpSteerSensor
+    from custom_components.ashp_flow_steer.sensor import MODE_SAFE, AshpFlowSteerSensor
 
-    s = PumpSteerSensor(DummyHass(), DummyConfigEntry())
+    s = AshpFlowSteerSensor(DummyHass(), DummyConfigEntry())
     asyncio.run(s._enter_safe_mode("test", outdoor=5.0, now=now_utc()))
     assert s._state == 5.0
     assert s._attributes["mode"] == MODE_SAFE
@@ -535,9 +535,9 @@ def test_safe_mode_passthrough():
 
 
 def test_safe_mode_no_outdoor():
-    from custom_components.pumpsteer.sensor import MODE_SAFE, PumpSteerSensor
+    from custom_components.ashp_flow_steer.sensor import MODE_SAFE, AshpFlowSteerSensor
 
-    s = PumpSteerSensor(DummyHass(), DummyConfigEntry())
+    s = AshpFlowSteerSensor(DummyHass(), DummyConfigEntry())
     asyncio.run(s._enter_safe_mode("ingen ute", outdoor=None, now=now_utc()))
     assert s._state is None
     assert s.available is False
@@ -545,9 +545,9 @@ def test_safe_mode_no_outdoor():
 
 
 def test_safe_mode_resets_pi_and_brake():
-    from custom_components.pumpsteer.sensor import PumpSteerSensor
+    from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
-    s = PumpSteerSensor(DummyHass(), DummyConfigEntry())
+    s = AshpFlowSteerSensor(DummyHass(), DummyConfigEntry())
     t = now_utc()
     s._brake_ramp = 1.0
     s._brake_last_t = t
@@ -560,9 +560,9 @@ def test_safe_mode_resets_pi_and_brake():
 
 
 def test_brake_hold_can_be_bypassed_for_immediate_release():
-    from custom_components.pumpsteer.sensor import PumpSteerSensor
+    from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
-    s = PumpSteerSensor(DummyHass(), DummyConfigEntry())
+    s = AshpFlowSteerSensor(DummyHass(), DummyConfigEntry())
     t0 = now_utc()
 
     engaged = s._update_brake_ramp(
@@ -585,17 +585,17 @@ def test_brake_hold_can_be_bypassed_for_immediate_release():
 
 
 def test_available_false_when_none():
-    from custom_components.pumpsteer.sensor import PumpSteerSensor
+    from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
-    s = PumpSteerSensor(DummyHass(), DummyConfigEntry())
+    s = AshpFlowSteerSensor(DummyHass(), DummyConfigEntry())
     s._state = None
     assert s.available is False
 
 
 def test_available_true_when_float():
-    from custom_components.pumpsteer.sensor import PumpSteerSensor
+    from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
-    s = PumpSteerSensor(DummyHass(), DummyConfigEntry())
+    s = AshpFlowSteerSensor(DummyHass(), DummyConfigEntry())
     s._state = 5.0
     assert s.available is True
 
@@ -610,7 +610,7 @@ def test_pi_integral_reset_when_aggressiveness_zero():
     FIX: När aggressiveness=0 ska PI-integralen resettas så att en uppbyggd
     integral från bromssessioner inte plötsligt appliceras i rent PI-läge.
     """
-    from custom_components.pumpsteer.control import PIController
+    from custom_components.ashp_flow_steer.control import PIController
 
     pi = PIController()
     t = now_utc()
@@ -650,9 +650,9 @@ def test_forecast_is_cold_returns_false_when_no_forecast():
     _forecast_is_cold ska returnera False (inte True) när temps=None,
     med PREHEAT_ON_MISSING_FORECAST=False (default).
     """
-    from custom_components.pumpsteer.sensor import PumpSteerSensor
+    from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
-    s = PumpSteerSensor(DummyHass({}), DummyConfigEntry())
+    s = AshpFlowSteerSensor(DummyHass({}), DummyConfigEntry())
     result = s._forecast_is_cold(summer_threshold=18.0, temps=None, hours=6)
     assert result is False, (
         "_forecast_is_cold ska returnera False vid temps=None "
@@ -662,9 +662,9 @@ def test_forecast_is_cold_returns_false_when_no_forecast():
 
 def test_forecast_is_cold_returns_true_when_cold_forecast():
     """_forecast_is_cold ska returnera True när alla temps är under summer_threshold."""
-    from custom_components.pumpsteer.sensor import PumpSteerSensor
+    from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
-    s = PumpSteerSensor(DummyHass({}), DummyConfigEntry())
+    s = AshpFlowSteerSensor(DummyHass({}), DummyConfigEntry())
     cold_temps = [5.0] * 6
     result = s._forecast_is_cold(summer_threshold=18.0, temps=cold_temps, hours=6)
     assert result is True
@@ -672,9 +672,9 @@ def test_forecast_is_cold_returns_true_when_cold_forecast():
 
 def test_forecast_is_cold_returns_false_when_warm_forecast():
     """_forecast_is_cold ska returnera False när temps är över summer_threshold."""
-    from custom_components.pumpsteer.sensor import PumpSteerSensor
+    from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
-    s = PumpSteerSensor(DummyHass({}), DummyConfigEntry())
+    s = AshpFlowSteerSensor(DummyHass({}), DummyConfigEntry())
     warm_temps = [22.0] * 6
     result = s._forecast_is_cold(summer_threshold=18.0, temps=warm_temps, hours=6)
     assert result is False
@@ -686,33 +686,38 @@ def test_forecast_is_cold_returns_false_when_warm_forecast():
 
 
 def test_holiday_sentinel_1970_returns_none():
-    from custom_components.pumpsteer.holiday import _get_datetime
+    from custom_components.ashp_flow_steer.holiday import _get_datetime
 
-    hass = DummyHass({"input_datetime.pumpsteer_holiday_start": "1970-01-01 00:00:00"})
-    assert _get_datetime(hass, "input_datetime.pumpsteer_holiday_start") is None
+    hass = DummyHass(
+        {"input_datetime.ashp_flow_steer_holiday_start": "1970-01-01 00:00:00"}
+    )
+    assert _get_datetime(hass, "input_datetime.ashp_flow_steer_holiday_start") is None
 
 
 def test_holiday_unknown_returns_none():
-    from custom_components.pumpsteer.holiday import _get_datetime
+    from custom_components.ashp_flow_steer.holiday import _get_datetime
 
-    hass = DummyHass({"input_datetime.pumpsteer_holiday_start": "unknown"})
-    assert _get_datetime(hass, "input_datetime.pumpsteer_holiday_start") is None
+    hass = DummyHass({"input_datetime.ashp_flow_steer_holiday_start": "unknown"})
+    assert _get_datetime(hass, "input_datetime.ashp_flow_steer_holiday_start") is None
 
 
 def test_holiday_valid_date_parsed():
     """FIX: fungerar nu med uppdaterad parse_datetime i ha_test_stubs."""
-    from custom_components.pumpsteer.holiday import _get_datetime
+    from custom_components.ashp_flow_steer.holiday import _get_datetime
 
-    hass = DummyHass({"input_datetime.pumpsteer_holiday_start": "2025-07-01 10:00:00"})
-    result = _get_datetime(hass, "input_datetime.pumpsteer_holiday_start")
+    hass = DummyHass(
+        {"input_datetime.ashp_flow_steer_holiday_start": "2025-07-01 10:00:00"}
+    )
+    result = _get_datetime(hass, "input_datetime.ashp_flow_steer_holiday_start")
     assert result is not None
     assert result.year == 2025
     assert result.month == 7
 
 
 def test_holiday_missing_entity_returns_none():
-    from custom_components.pumpsteer.holiday import _get_datetime
+    from custom_components.ashp_flow_steer.holiday import _get_datetime
 
     assert (
-        _get_datetime(DummyHass({}), "input_datetime.pumpsteer_holiday_start") is None
+        _get_datetime(DummyHass({}), "input_datetime.ashp_flow_steer_holiday_start")
+        is None
     )

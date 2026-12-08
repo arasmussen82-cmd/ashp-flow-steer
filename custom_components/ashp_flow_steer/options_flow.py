@@ -35,7 +35,7 @@ from .savings import DEFAULT_KWH_PER_C_HOUR, MAX_KWH_PER_C_HOUR, MIN_KWH_PER_C_H
 
 _LOGGER = logging.getLogger(__name__)
 
-DOMAIN = "pumpsteer"
+DOMAIN = "ashp_flow_steer"
 
 
 def _box(low: int, high: int, unit: str) -> dict:
@@ -50,8 +50,8 @@ def _box(low: int, high: int, unit: str) -> dict:
     }
 
 
-class PumpSteerOptionsFlowHandler(config_entries.OptionsFlow):
-    """Handle options flow for PumpSteer."""
+class AshpFlowSteerOptionsFlowHandler(config_entries.OptionsFlow):
+    """Handle options flow for ASHP Flow Steer."""
 
     async def async_step_init(self, user_input=None):
         """Manage the options flow."""

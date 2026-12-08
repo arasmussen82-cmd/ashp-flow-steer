@@ -1,4 +1,4 @@
-"""Sensor exposing PumpSteer's estimated load-shifting value.
+"""Sensor exposing ASHP Flow Steer's estimated load-shifting value.
 
 Observational only: it receives samples from the controller via the
 dispatcher and never feeds anything back into control decisions.
@@ -20,7 +20,7 @@ from .utils import safe_float
 _LOGGER = logging.getLogger(__name__)
 
 
-class PumpSteerSavingsSensor(SensorEntity, RestoreEntity):
+class AshpFlowSteerSavingsSensor(SensorEntity, RestoreEntity):
     """Accumulated estimated value of shifted heating energy."""
 
     _attr_has_entity_name = True

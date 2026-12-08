@@ -1,9 +1,9 @@
-# GitHub Copilot Custom Instructions for PumpSteer
+# GitHub Copilot Custom Instructions for ASHP Flow Steer
 # This file provides context and guidelines for AI-assisted development
 
 # Project Context
 project_description: |
-  PumpSteer is a Home Assistant custom integration for dynamic heat pump optimization.
+  ASHP Flow Steer is a Home Assistant custom integration for dynamic heat pump optimization.
   It manipulates outdoor temperature sensor input to optimize heating based on electricity 
   prices, indoor temperature, weather forecasts, and thermal inertia. The integration 
   includes machine learning features for adaptive control and auto-tuning.
@@ -67,7 +67,7 @@ development_rules:
     - Ensure tests pass: pytest tests/ -v
     
   linting:
-    - Run flake8 for critical errors: flake8 custom_components/pumpsteer --select=E9,F63,F7,F82,F401
+    - Run flake8 for critical errors: flake8 custom_components/ashp_flow_steer --select=E9,F63,F7,F82,F401
     - Acceptable relaxations: E203, E501, W503, W504, E131, E122, E303, W293
     - All Python files must have valid syntax (no parser errors)
     
@@ -89,8 +89,8 @@ features:
 key_entities:
   input_numbers:
     - indoor_target_temperature
-    - pumpsteer_summer_threshold
-    - pumpsteer_aggressiveness (0-5, comfort vs savings)
+    - ashp_flow_steer_summer_threshold
+    - ashp_flow_steer_aggressiveness (0-5, comfort vs savings)
     - house_inertia (0-10, thermal response speed)
   
   input_booleans:
@@ -105,10 +105,10 @@ key_entities:
     - holiday_end
   
   input_select:
-    - pumpsteer_price_model (hybrid/percentiles)
+    - ashp_flow_steer_price_model (hybrid/percentiles)
 
 data_storage:
-  - ML data: /config/pumpsteer_ml_data.json (max 100 sessions)
+  - ML data: /config/ashp_flow_steer_ml_data.json (max 100 sessions)
   - Adaptive state: /config/adaptive_state.json (auto-tuned inertia)
 
 # Goals and Optimization

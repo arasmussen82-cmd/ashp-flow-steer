@@ -1,5 +1,5 @@
 """
-Tests for ramp timing and brake hold behavior in PumpSteer 2.1.0.
+Tests for ramp timing and brake hold behavior in ASHP Flow Steer 2.1.0.
 
 Updated for new architecture:
 - ramp_in depends ONLY on house_inertia
@@ -15,8 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ha_test_stubs  # noqa: F401
 
-from custom_components.pumpsteer.sensor import PumpSteerSensor
-from custom_components.pumpsteer.settings import (
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
+from custom_components.ashp_flow_steer.settings import (
     RAMP_MAX_MINUTES,
     RAMP_MIN_MINUTES,
 )
@@ -57,8 +57,8 @@ class DummyConfigEntry:
         pass
 
 
-def make_sensor() -> PumpSteerSensor:
-    return PumpSteerSensor(DummyHass(), DummyConfigEntry())
+def make_sensor() -> AshpFlowSteerSensor:
+    return AshpFlowSteerSensor(DummyHass(), DummyConfigEntry())
 
 
 def now_utc() -> datetime:

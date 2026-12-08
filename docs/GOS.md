@@ -8,14 +8,14 @@ nav_order: 7
 
 ## Overview
 
-The PumpSteer Generic Output System (GOS) allows PumpSteer to send its calculated
+The ASHP Flow Steer Generic Output System (GOS) allows ASHP Flow Steer to send its calculated
 virtual outdoor temperature (`fake_temp`) to a configurable Home Assistant service.
 
-This makes it possible to connect PumpSteer to external systems such as helpers,
+This makes it possible to connect ASHP Flow Steer to external systems such as helpers,
 MQTT, Modbus, REST commands, ESPHome entities or other Home Assistant integrations.
 
 GOS remains an **optional advanced/experimental output path**.
-The core PumpSteer controller does not depend on it. Test the selected Home Assistant
+The core ASHP Flow Steer controller does not depend on it. Test the selected Home Assistant
 service and payload against a harmless target before using GOS for production heating
 control.
 
@@ -49,7 +49,7 @@ Possible use cases include:
 - updating an ESPHome number entity
 - triggering custom integrations or automations
 
-PumpSteer does not include brand-specific protocol handling. The user is responsible
+ASHP Flow Steer does not include brand-specific protocol handling. The user is responsible
 for configuring the correct Home Assistant service, register, topic, scaling and payload.
 
 ---
@@ -90,7 +90,7 @@ The template has access to:
 {{ fake_temp }}
 ```
 
-which contains PumpSteer's calculated virtual outdoor temperature.
+which contains ASHP Flow Steer's calculated virtual outdoor temperature.
 
 The rendered template must produce a valid YAML dictionary.
 
@@ -111,7 +111,7 @@ entity_id: input_number.outdoor_temp_bms
 value: "{{ fake_temp | round(1) }}"
 ```
 
-This writes the current PumpSteer fake temperature to an `input_number` helper.
+This writes the current ASHP Flow Steer fake temperature to an `input_number` helper.
 
 ---
 
@@ -126,7 +126,7 @@ system_log.write
 ### Payload
 
 ```yaml
-message: "PumpSteer fake temp = {{ fake_temp | round(1) }}"
+message: "ASHP Flow Steer fake temp = {{ fake_temp | round(1) }}"
 level: info
 ```
 
@@ -145,7 +145,7 @@ mqtt.publish
 ### Payload
 
 ```yaml
-topic: pumpsteer/fake_outdoor_temp
+topic: ashp_flow_steer/fake_outdoor_temp
 payload: "{{ fake_temp | round(1) }}"
 retain: true
 ```
@@ -201,9 +201,9 @@ This can be used with an ESPHome number entity or similar Home Assistant number 
 ## Notes
 
 * GOS is optional.
-* PumpSteer works normally without it.
+* ASHP Flow Steer works normally without it.
 * The internal option keys currently still use the `modbus_*` prefix for backward compatibility.
 * Output calls are interval-limited.
-* Invalid templates or payloads are logged as warnings and should not stop PumpSteer.
+* Invalid templates or payloads are logged as warnings and should not stop ASHP Flow Steer.
 * Always verify the output with `system_log.write` or an `input_number` helper before writing to real hardware.
 

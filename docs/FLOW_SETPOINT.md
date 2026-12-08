@@ -1,6 +1,6 @@
 # Flow setpoint mode
 
-PumpSteer can write the heat pump's **flow (supply) temperature setpoint**
+ASHP Flow Steer can write the heat pump's **flow (supply) temperature setpoint**
 instead of presenting a fake outdoor temperature.
 
 ## How it works
@@ -13,7 +13,7 @@ the "control temperature", is translated through your heating curve:
 With the curve `-15:40, 0:32, 15:24` and 0 °C outside, normal operation gives
 32 °C. A full brake (+10 °C control temperature) gives about 26.7 °C.
 
-## Setup (Settings → Devices & services → PumpSteer → Configure)
+## Setup (Settings → Devices & services → ASHP Flow Steer → Configure)
 
 | Setting | Meaning |
 |---|---|
@@ -26,7 +26,7 @@ With the curve `-15:40, 0:32, 15:24` and 0 °C outside, normal operation gives
 Put the heat pump in fixed flow temperature / external setpoint mode, so that
 its own curve does not override or add to the value.
 
-Leave the entity empty to dry run: `sensor.pumpsteer_flow_setpoint` shows what
+Leave the entity empty to dry run: `sensor.ashp_flow_steer_flow_setpoint` shows what
 would be written.
 
 ### Generic Output System

@@ -31,7 +31,7 @@ class OptionsFlow:
 
 
 class ConfigFlow:
-    """Stub för ConfigFlow — används av PumpSteerConfigFlow i control.py."""
+    """Stub för ConfigFlow — används av AshpFlowSteerConfigFlow i control.py."""
 
     def __init_subclass__(cls, domain=None, **kwargs):
         super().__init_subclass__(**kwargs)

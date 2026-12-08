@@ -1,7 +1,7 @@
 /*
- * PumpSteer sidebar panel.
+ * ASHP Flow Steer sidebar panel.
  *
- * Display only: reads PumpSteer entities, calls the normal number/switch
+ * Display only: reads ASHP Flow Steer entities, calls the normal number/switch
  * services for settings, and reads long-term statistics for the savings
  * chart. No build step, no external dependencies, fully local.
  */
@@ -15,7 +15,7 @@ const HOLIDAY_TEMP = 17;
 
 const TEXT = {
   sv: {
-    title: "PumpSteer",
+    title: "ASHP Flow Steer",
     toPump: "Till värmepumpen",
     realOut: "Verklig ute",
     flowCurve: "Kurva",
@@ -45,7 +45,7 @@ const TEXT = {
     year: "År",
     rangeName: { 7: "senaste 7 dagarna", 30: "senaste 30 dagarna", 365: "senaste året" },
     noStats: "Ingen statistik ännu. Home Assistant sammanställer den en gång i timmen.",
-    collecting: "Samlar data – staplarna fylls på dag för dag. Besparing uppstår bara när PumpSteer bromsar eller förvärmer.",
+    collecting: "Samlar data – staplarna fylls på dag för dag. Besparing uppstår bara när ASHP Flow Steer bromsar eller förvärmer.",
     estimateNote: "Uppskattning, inte mätning. Justera kWh per °C och timme under integrationens alternativ.",
     settings: "Inställningar",
     aggressiveness: "Aggressivitet",
@@ -63,7 +63,7 @@ const TEXT = {
     holidayOffBtn: "Stäng av",
     holidayOnText: `Måltemperaturen sänks till ${HOLIDAY_TEMP}° och huset blir kallare.`,
     holidayOnManual: "Inga datum är satta, så semesterläget gäller tills du stänger av det.",
-    holidayOffText: "PumpSteer går tillbaka till din vanliga måltemperatur och värmer upp huset igen.",
+    holidayOffText: "ASHP Flow Steer går tillbaka till din vanliga måltemperatur och värmer upp huset igen.",
     holidayPeriod: "Semesterperiod",
     holidayClears: "Semesterdatumen rensas också, så att läget inte slås på igen automatiskt.",
     holidayUntilOff: "Tills jag stänger av",
@@ -79,32 +79,32 @@ const TEXT = {
     help: {
       aggressiveness: (n) =>
         n === 0
-          ? "Nivå 0 stänger av all prisstyrning. PumpSteer håller bara innetemperaturen mot målet med PI-reglering."
-          : `Hur hårt PumpSteer får spara. På nivå ${n} bromsar den vid dyr el men släpper bromsen om inne går under målet −${COMFORT_DROP[n].toLocaleString("sv")}°. Vid förvärmning får inne bli högst +${PREHEAT_HEADROOM[n].toLocaleString("sv")}° över målet. Högre nivå = större besparing men större temperatursvängningar.`,
+          ? "Nivå 0 stänger av all prisstyrning. ASHP Flow Steer håller bara innetemperaturen mot målet med PI-reglering."
+          : `Hur hårt ASHP Flow Steer får spara. På nivå ${n} bromsar den vid dyr el men släpper bromsen om inne går under målet −${COMFORT_DROP[n].toLocaleString("sv")}°. Vid förvärmning får inne bli högst +${PREHEAT_HEADROOM[n].toLocaleString("sv")}° över målet. Högre nivå = större besparing men större temperatursvängningar.`,
       target_temperature: () =>
-        "Innetemperaturen PumpSteer styr mot. PI-regulatorn justerar signalen till värmepumpen så att inne hamnar här, och både bromsens komfortgräns och förvärmningens tak räknas från detta värde.",
+        "Innetemperaturen ASHP Flow Steer styr mot. PI-regulatorn justerar signalen till värmepumpen så att inne hamnar här, och både bromsens komfortgräns och förvärmningens tak räknas från detta värde.",
       preheat: () =>
-        "När en dyr period närmar sig och väderprognosen visar kyla värmer PumpSteer huset lite extra medan elen är billigare. Huset lagrar värmen och klarar sedan bromsen bättre. Stängs av automatiskt om inne redan når taket för vald aggressivitet.",
+        "När en dyr period närmar sig och väderprognosen visar kyla värmer ASHP Flow Steer huset lite extra medan elen är billigare. Huset lagrar värmen och klarar sedan bromsen bättre. Stängs av automatiskt om inne redan når taket för vald aggressivitet.",
       holiday: () =>
-        `Sänker måltemperaturen till ${HOLIDAY_TEMP}° under semesterperioden (start och slut ställs in med PumpSteers datum-entiteter). Prislogiken fungerar som vanligt.`,
+        `Sänker måltemperaturen till ${HOLIDAY_TEMP}° under semesterperioden (start och slut ställs in med AshpFlowSteers datum-entiteter). Prislogiken fungerar som vanligt.`,
       house_inertia: (v) => {
         const rin = Math.max(RAMP.min, Math.min(RAMP.max, (v ?? 2) * RAMP.scale));
         const rout = Math.max(RAMP.min, rin * RAMP.outFactor);
         return `Hur mjukt bromsen går in och ut. Värde × ${RAMP.scale} = minuter för inrampning (${RAMP.min}–${RAMP.max} min). Nu: in på ${Math.round(rin)} min, ut på ${Math.round(rout)} min. Bromsen börjar också rampa in så långt före en dyr period. Tyngre hus (betong, golvvärme) tål ett högre värde.`;
       },
       summer_threshold: () =>
-        "När den riktiga utetemperaturen är på eller över gränsen går PumpSteer i sommarläge och skickar den riktiga utetemperaturen vidare oförändrad. Ingen bromsning eller förvärmning sker.",
+        "När den riktiga utetemperaturen är på eller över gränsen går ASHP Flow Steer i sommarläge och skickar den riktiga utetemperaturen vidare oförändrad. Ingen bromsning eller förvärmning sker.",
     },
     ramp: "Brake Ramp Time",
     rampSub: "Hur mjukt bromsen går in",
     status: "Status",
     updated: "Uppdaterad",
     learning: "Termisk inlärning",
-    notFound: "Hittar inga PumpSteer-entiteter. Är integrationen laddad?",
+    notFound: "Hittar inga ASHP Flow Steer-entiteter. Är integrationen laddad?",
     loading: "Laddar…",
     now: "Nu",
     history: "Komfort och styrning",
-    historySub: "Innetemperatur mot mål – bakgrunden visar när PumpSteer bromsade eller förvärmde",
+    historySub: "Innetemperatur mot mål – bakgrunden visar när ASHP Flow Steer bromsade eller förvärmde",
     braked: "Bromsade",
     preheated: "Förvärmde",
     lowestIndoor: "Lägsta inne",
@@ -120,7 +120,7 @@ const TEXT = {
     },
   },
   en: {
-    title: "PumpSteer",
+    title: "ASHP Flow Steer",
     toPump: "Sent to heat pump",
     realOut: "Real outdoor",
     flowCurve: "Curve",
@@ -150,7 +150,7 @@ const TEXT = {
     year: "Year",
     rangeName: { 7: "last 7 days", 30: "last 30 days", 365: "last year" },
     noStats: "No statistics yet. Home Assistant compiles them once per hour.",
-    collecting: "Collecting data – bars fill in day by day. Savings only accrue while PumpSteer brakes or preheats.",
+    collecting: "Collecting data – bars fill in day by day. Savings only accrue while ASHP Flow Steer brakes or preheats.",
     estimateNote: "An estimate, not a measurement. Tune kWh per °C and hour in the integration options.",
     settings: "Settings",
     aggressiveness: "Aggressiveness",
@@ -168,7 +168,7 @@ const TEXT = {
     holidayOffBtn: "Turn off",
     holidayOnText: `The target temperature drops to ${HOLIDAY_TEMP}° and the house gets colder.`,
     holidayOnManual: "No dates are set, so holiday mode stays on until you turn it off.",
-    holidayOffText: "PumpSteer returns to your normal target temperature and heats the house up again.",
+    holidayOffText: "ASHP Flow Steer returns to your normal target temperature and heats the house up again.",
     holidayPeriod: "Holiday period",
     holidayClears: "The holiday dates are cleared too, so the mode does not turn itself back on.",
     holidayUntilOff: "Until I turn it off",
@@ -184,32 +184,32 @@ const TEXT = {
     help: {
       aggressiveness: (n) =>
         n === 0
-          ? "Level 0 turns off all price control. PumpSteer only holds the indoor temperature at target with PI control."
-          : `How hard PumpSteer may save. At level ${n} it brakes on expensive power but releases the brake if indoor drops below target −${COMFORT_DROP[n]}°. When preheating, indoor may rise at most +${PREHEAT_HEADROOM[n]}° above target. Higher level = more saving but larger temperature swings.`,
+          ? "Level 0 turns off all price control. ASHP Flow Steer only holds the indoor temperature at target with PI control."
+          : `How hard ASHP Flow Steer may save. At level ${n} it brakes on expensive power but releases the brake if indoor drops below target −${COMFORT_DROP[n]}°. When preheating, indoor may rise at most +${PREHEAT_HEADROOM[n]}° above target. Higher level = more saving but larger temperature swings.`,
       target_temperature: () =>
-        "The indoor temperature PumpSteer steers towards. The PI controller adjusts the signal to the heat pump so indoor ends up here; the brake's comfort floor and the preheat ceiling are both counted from this value.",
+        "The indoor temperature ASHP Flow Steer steers towards. The PI controller adjusts the signal to the heat pump so indoor ends up here; the brake's comfort floor and the preheat ceiling are both counted from this value.",
       preheat: () =>
-        "When an expensive period is approaching and the forecast is cold, PumpSteer heats the house a little extra while power is cheaper. The house stores the heat and handles the brake better. Stops automatically when indoor reaches the ceiling for the chosen aggressiveness.",
+        "When an expensive period is approaching and the forecast is cold, ASHP Flow Steer heats the house a little extra while power is cheaper. The house stores the heat and handles the brake better. Stops automatically when indoor reaches the ceiling for the chosen aggressiveness.",
       holiday: () =>
-        `Lowers the target to ${HOLIDAY_TEMP}° during the holiday period (start and end are set with PumpSteer's date entities). Price logic works as usual.`,
+        `Lowers the target to ${HOLIDAY_TEMP}° during the holiday period (start and end are set with ASHP Flow Steer's date entities). Price logic works as usual.`,
       house_inertia: (v) => {
         const rin = Math.max(RAMP.min, Math.min(RAMP.max, (v ?? 2) * RAMP.scale));
         const rout = Math.max(RAMP.min, rin * RAMP.outFactor);
         return `How softly the brake engages and releases. Value × ${RAMP.scale} = ramp-in minutes (${RAMP.min}–${RAMP.max} min). Now: in over ${Math.round(rin)} min, out over ${Math.round(rout)} min. The brake also starts ramping in this long before an expensive period. Heavier houses (concrete, underfloor heating) tolerate a higher value.`;
       },
       summer_threshold: () =>
-        "When the real outdoor temperature is at or above this threshold, PumpSteer enters summer mode and passes the real outdoor temperature through unchanged. No braking or preheating.",
+        "When the real outdoor temperature is at or above this threshold, ASHP Flow Steer enters summer mode and passes the real outdoor temperature through unchanged. No braking or preheating.",
     },
     ramp: "Brake Ramp Time",
     rampSub: "How softly the brake engages",
     status: "Status",
     updated: "Updated",
     learning: "Thermal learning",
-    notFound: "No PumpSteer entities found. Is the integration loaded?",
+    notFound: "No ASHP Flow Steer entities found. Is the integration loaded?",
     loading: "Loading…",
     now: "Now",
     history: "Comfort and control",
-    historySub: "Indoor vs target – the background shows when PumpSteer braked or preheated",
+    historySub: "Indoor vs target – the background shows when ASHP Flow Steer braked or preheated",
     braked: "Braked",
     preheated: "Preheated",
     lowestIndoor: "Lowest indoor",
@@ -250,7 +250,7 @@ const num = (v) => {
   return Number.isFinite(n) ? n : null;
 };
 
-class PumpSteerPanel extends HTMLElement {
+class AshpFlowSteerPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -327,9 +327,9 @@ class PumpSteerPanel extends HTMLElement {
 
   async _loadEntities() {
     try {
-      this._entries = await this._hass.callWS({ type: "pumpsteer/entities" });
+      this._entries = await this._hass.callWS({ type: "ashp_flow_steer/entities" });
     } catch (err) {
-      console.error("PumpSteer: could not load entities", err);
+      console.error("ASHP Flow Steer: could not load entities", err);
       this._entries = [];
     }
     this._lastSig = null;
@@ -387,7 +387,7 @@ class PumpSteerPanel extends HTMLElement {
         change: num(r.change) ?? 0,
       }));
     } catch (err) {
-      console.error("PumpSteer: statistics failed", err);
+      console.error("ASHP Flow Steer: statistics failed", err);
       this._stats = [];
     }
     this._statsKey = key;
@@ -491,7 +491,7 @@ class PumpSteerPanel extends HTMLElement {
         this._scheduleRender();
       }
     } catch (err) {
-      console.error("PumpSteer: action failed", err);
+      console.error("ASHP Flow Steer: action failed", err);
     }
   }
 
@@ -506,8 +506,8 @@ class PumpSteerPanel extends HTMLElement {
     switch (mode) {
       case "braking":
         return sv
-          ? `Elpriset (${price}) ligger över dagens P80 (${this._fmt(a.p80, 2)}). PumpSteer höjer signalen till värmepumpen med ${off}° så att den drar ner. Bromsen släpper om inne går under ${this._fmt(a.comfort_floor_c)}°.`
-          : `The price (${price}) is above today's P80 (${this._fmt(a.p80, 2)}). PumpSteer raises the signal to the heat pump by ${off}° so it backs off. The brake releases if indoor drops below ${this._fmt(a.comfort_floor_c)}°.`;
+          ? `Elpriset (${price}) ligger över dagens P80 (${this._fmt(a.p80, 2)}). ASHP Flow Steer höjer signalen till värmepumpen med ${off}° så att den drar ner. Bromsen släpper om inne går under ${this._fmt(a.comfort_floor_c)}°.`
+          : `The price (${price}) is above today's P80 (${this._fmt(a.p80, 2)}). ASHP Flow Steer raises the signal to the heat pump by ${off}° so it backs off. The brake releases if indoor drops below ${this._fmt(a.comfort_floor_c)}°.`;
       case "pre_braking":
         return sv
           ? `En dyr period börjar om ${minTxt}. Bromsen rampas in i förväg så att den är på plats när priset stiger.`
@@ -537,14 +537,14 @@ class PumpSteerPanel extends HTMLElement {
           : `Safe mode – optimisation paused. ${esc(a.status || "")}`;
       default: {
         if (num(a.aggressiveness) === 0) {
-          return sv ? `Prisstyrning avstängd (aggressivitet 0). PumpSteer håller bara inomhustemperaturen.` : `Price control off (aggressiveness 0). PumpSteer only holds the indoor temperature.`;
+          return sv ? `Prisstyrning avstängd (aggressivitet 0). ASHP Flow Steer håller bara inomhustemperaturen.` : `Price control off (aggressiveness 0). ASHP Flow Steer only holds the indoor temperature.`;
         }
         if ((num(a.price_offset_c) ?? 0) > 0.05) {
           return sv ? `Bromsen rampas ut mjukt efter en dyr period.` : `The brake is ramping out softly after an expensive period.`;
         }
         return sv
-          ? `Normal drift. PumpSteer håller inne nära målet (${this._fmt(a.target_temperature)}°). Priset är ${t[a.price_category] ? t[a.price_category].toLowerCase() : "normalt"} just nu.`
-          : `Normal operation. PumpSteer holds indoor near the target (${this._fmt(a.target_temperature)}°). Price is ${t[a.price_category] ? t[a.price_category].toLowerCase() : "normal"} right now.`;
+          ? `Normal drift. ASHP Flow Steer håller inne nära målet (${this._fmt(a.target_temperature)}°). Priset är ${t[a.price_category] ? t[a.price_category].toLowerCase() : "normalt"} just nu.`
+          : `Normal operation. ASHP Flow Steer holds indoor near the target (${this._fmt(a.target_temperature)}°). Price is ${t[a.price_category] ? t[a.price_category].toLowerCase() : "normal"} right now.`;
       }
     }
   }
@@ -749,7 +749,7 @@ class PumpSteerPanel extends HTMLElement {
       }
       this._hist = { t0, t1, rows };
     } catch (err) {
-      console.error("PumpSteer: history failed", err);
+      console.error("ASHP Flow Steer: history failed", err);
       this._hist = { t0, t1, rows: [] };
     }
     this._histKey = key;
@@ -1378,6 +1378,6 @@ class PumpSteerPanel extends HTMLElement {
   }
 }
 
-if (!customElements.get("pumpsteer-panel")) {
-  customElements.define("pumpsteer-panel", PumpSteerPanel);
+if (!customElements.get("ashp-flow-steer-panel")) {
+  customElements.define("ashp-flow-steer-panel", AshpFlowSteerPanel);
 }

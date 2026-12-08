@@ -1,4 +1,4 @@
-"""Optional PumpSteer sidebar panel (display only).
+"""Optional ASHP Flow Steer sidebar panel (display only).
 
 Imported lazily from __init__.py so the core integration never depends on
 the frontend. Nothing here can influence control decisions.
@@ -17,14 +17,14 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN, SHOW_PANEL_OPTION
-from .settings import PUMPSTEER_VERSION
+from .settings import ASHP_FLOW_STEER_VERSION
 
 _LOGGER = logging.getLogger(__name__)
 
-PANEL_URL_PATH = "pumpsteer"
-STATIC_URL = "/pumpsteer_static"
-WEBCOMPONENT = "pumpsteer-panel"
-_DATA_KEY = "pumpsteer_frontend"
+PANEL_URL_PATH = "ashp_flow_steer"
+STATIC_URL = "/ashp_flow_steer_static"
+WEBCOMPONENT = "ashp-flow-steer-panel"
+_DATA_KEY = "ashp_flow_steer_frontend"
 
 # Entity keys exposed to the panel: (domain, unique_id suffix or "" for entry_id).
 _ENTITY_MAP: dict[str, tuple[str, str]] = {
@@ -44,7 +44,7 @@ _ENTITY_MAP: dict[str, tuple[str, str]] = {
 }
 
 
-@websocket_api.websocket_command({vol.Required("type"): "pumpsteer/entities"})
+@websocket_api.websocket_command({vol.Required("type"): "ashp_flow_steer/entities"})
 @callback
 def _ws_entities(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     """Return the real entity IDs per config entry (no guessing in JS)."""
@@ -100,21 +100,21 @@ async def async_sync_panel(
         if not state["ws"]:
             websocket_api.async_register_command(hass, _ws_entities)
             state["ws"] = True
-        js_file = Path(__file__).parent / "frontend" / "pumpsteer-panel.js"
+        js_file = Path(__file__).parent / "frontend" / "ashp-flow-steer-panel.js"
         mtime = await hass.async_add_executor_job(_file_mtime, js_file)
         await panel_custom.async_register_panel(
             hass,
             frontend_url_path=PANEL_URL_PATH,
             webcomponent_name=WEBCOMPONENT,
-            sidebar_title="PumpSteer",
+            sidebar_title="ASHP Flow Steer",
             sidebar_icon="mdi:heat-pump-outline",
             # Version + file mtime busts the browser cache whenever the file changes.
-            module_url=f"{STATIC_URL}/pumpsteer-panel.js?v={PUMPSTEER_VERSION}-{mtime}",
+            module_url=f"{STATIC_URL}/ashp-flow-steer-panel.js?v={ASHP_FLOW_STEER_VERSION}-{mtime}",
             require_admin=False,
         )
         state["panel"] = True
-        _LOGGER.info("PumpSteer panel registered at /%s", PANEL_URL_PATH)
+        _LOGGER.info("ASHP Flow Steer panel registered at /%s", PANEL_URL_PATH)
     elif not wanted and state["panel"]:
         frontend.async_remove_panel(hass, PANEL_URL_PATH)
         state["panel"] = False
-        _LOGGER.info("PumpSteer panel removed")
+        _LOGGER.info("ASHP Flow Steer panel removed")

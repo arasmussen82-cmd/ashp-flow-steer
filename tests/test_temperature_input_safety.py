@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import pytest
 from test_safe_mode_output import setup_sensor  # noqa: F401 -- shared HA boundary
 
-from custom_components.pumpsteer.sensor import MODE_PI, MODE_SAFE
-from custom_components.pumpsteer.settings import STARTUP_REPORT_GRACE_MINUTES
+from custom_components.ashp_flow_steer.sensor import MODE_PI, MODE_SAFE
+from custom_components.ashp_flow_steer.settings import STARTUP_REPORT_GRACE_MINUTES
 
 
 @pytest.fixture

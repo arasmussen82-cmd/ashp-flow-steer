@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.pumpsteer import relay_guard
+from custom_components.ashp_flow_steer import relay_guard
 
 ENTRY_ID = "relay-guard-test"
 RELAY_ENTITY = "switch.ohmigo_relay"
-PUSH_ENTITY = "switch.pumpsteer_ohmigo_push"
-GUARD_ENTITY = "switch.pumpsteer_ohmigo_relay_guard"
+PUSH_ENTITY = "switch.ashp_flow_steer_ohmigo_push"
+GUARD_ENTITY = "switch.ashp_flow_steer_ohmigo_relay_guard"
 
 
 class _FakeStates:
@@ -69,7 +69,7 @@ class _FakeHass:
 class _FakeRegistry:
     def async_get_entity_id(self, domain, platform, unique_id):
         assert domain == "switch"
-        assert platform == "pumpsteer"
+        assert platform == "ashp_flow_steer"
         mapping = {
             f"{ENTRY_ID}_ohmigo_enabled": PUSH_ENTITY,
             f"{ENTRY_ID}_ohmigo_relay_guard": GUARD_ENTITY,
@@ -216,7 +216,7 @@ def test_gates_are_rechecked_between_retries(
 def test_safe_mode_does_not_inhibit_validated_output_recovery(guard_setup):
     hass, _, manager = guard_setup
     hass.states.set(
-        "sensor.pumpsteer",
+        "sensor.ashp_flow_steer",
         SimpleNamespace(state="8.0", attributes={"mode": "safe_mode"}),
     )
 

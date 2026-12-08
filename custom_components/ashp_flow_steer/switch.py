@@ -24,21 +24,21 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     entities = [
-        PumpSteerHolidaySwitch(entry),
-        PumpSteerNotificationsSwitch(entry),
-        PumpSteerOhmigoSwitch(entry),
-        PumpSteerPreheatSwitch(entry),
+        AshpFlowSteerHolidaySwitch(entry),
+        AshpFlowSteerNotificationsSwitch(entry),
+        AshpFlowSteerOhmigoSwitch(entry),
+        AshpFlowSteerPreheatSwitch(entry),
     ]
 
     runtime = hass.data.get(DOMAIN, {}).get(entry.entry_id, {})
     relay_guard = runtime.get("relay_guard") if isinstance(runtime, dict) else None
     if relay_guard is not None:
-        entities.append(PumpSteerOhmigoRelayGuardSwitch(entry, relay_guard))
+        entities.append(AshpFlowSteerOhmigoRelayGuardSwitch(entry, relay_guard))
 
     async_add_entities(entities)
 
 
-class PumpSteerHolidaySwitch(RestoreEntity, SwitchEntity):
+class AshpFlowSteerHolidaySwitch(RestoreEntity, SwitchEntity):
     _attr_has_entity_name = True
 
     def __init__(self, entry: ConfigEntry) -> None:
@@ -49,9 +49,9 @@ class PumpSteerHolidaySwitch(RestoreEntity, SwitchEntity):
         self._attr_is_on = False
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="PumpSteer",
+            name="ASHP Flow Steer",
             manufacturer="Johan Alvedal",
-            model="PumpSteer",
+            model="ASHP Flow Steer",
         )
 
     @property
@@ -73,8 +73,8 @@ class PumpSteerHolidaySwitch(RestoreEntity, SwitchEntity):
         self.async_write_ha_state()
 
 
-class PumpSteerNotificationsSwitch(RestoreEntity, SwitchEntity):
-    """Switch to enable or disable PumpSteer price notifications."""
+class AshpFlowSteerNotificationsSwitch(RestoreEntity, SwitchEntity):
+    """Switch to enable or disable ASHP Flow Steer price notifications."""
 
     _attr_has_entity_name = True
 
@@ -86,9 +86,9 @@ class PumpSteerNotificationsSwitch(RestoreEntity, SwitchEntity):
         self._attr_is_on = True
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="PumpSteer",
+            name="ASHP Flow Steer",
             manufacturer="Johan Alvedal",
-            model="PumpSteer",
+            model="ASHP Flow Steer",
         )
 
     @property
@@ -110,8 +110,8 @@ class PumpSteerNotificationsSwitch(RestoreEntity, SwitchEntity):
         self.async_write_ha_state()
 
 
-class PumpSteerPreheatSwitch(RestoreEntity, SwitchEntity):
-    """Switch to enable or disable PumpSteer preheat boost."""
+class AshpFlowSteerPreheatSwitch(RestoreEntity, SwitchEntity):
+    """Switch to enable or disable ASHP Flow Steer preheat boost."""
 
     _attr_has_entity_name = True
 
@@ -123,9 +123,9 @@ class PumpSteerPreheatSwitch(RestoreEntity, SwitchEntity):
         self._attr_is_on = True
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="PumpSteer",
+            name="ASHP Flow Steer",
             manufacturer="Johan Alvedal",
-            model="PumpSteer",
+            model="ASHP Flow Steer",
         )
 
     @property
@@ -147,7 +147,7 @@ class PumpSteerPreheatSwitch(RestoreEntity, SwitchEntity):
         self.async_write_ha_state()
 
 
-class PumpSteerOhmigoSwitch(RestoreEntity, SwitchEntity):
+class AshpFlowSteerOhmigoSwitch(RestoreEntity, SwitchEntity):
     """Switch to enable or disable automatic Ohmigo setpoint push."""
 
     _attr_has_entity_name = True
@@ -160,9 +160,9 @@ class PumpSteerOhmigoSwitch(RestoreEntity, SwitchEntity):
         self._attr_is_on = True
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="PumpSteer",
+            name="ASHP Flow Steer",
             manufacturer="Johan Alvedal",
-            model="PumpSteer",
+            model="ASHP Flow Steer",
         )
 
     @property
@@ -184,7 +184,7 @@ class PumpSteerOhmigoSwitch(RestoreEntity, SwitchEntity):
         self.async_write_ha_state()
 
 
-class PumpSteerOhmigoRelayGuardSwitch(RestoreEntity, SwitchEntity):
+class AshpFlowSteerOhmigoRelayGuardSwitch(RestoreEntity, SwitchEntity):
     """Arm or disarm recovery of the optional Ohmigo Active/Bypass relay."""
 
     _attr_has_entity_name = True
@@ -205,9 +205,9 @@ class PumpSteerOhmigoRelayGuardSwitch(RestoreEntity, SwitchEntity):
         self._attr_should_poll = False
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="PumpSteer",
+            name="ASHP Flow Steer",
             manufacturer="Johan Alvedal",
-            model="PumpSteer",
+            model="ASHP Flow Steer",
         )
 
     @property

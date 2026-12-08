@@ -1,4 +1,4 @@
-"""Structured file logger for PumpSteer — writes to /config/pump.log."""
+"""Structured file logger for ASHP Flow Steer — writes to /config/pump.log."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from .settings import PUMP_LOG_ENABLED
 _PUMP_LOG_PATH = "/config/pump.log"
 _MAX_BYTES = 1_000_000
 
-_file_logger = logging.getLogger("pumpsteer.pump_log")
+_file_logger = logging.getLogger("ashp_flow_steer.pump_log")
 _file_logger.propagate = False
 
 

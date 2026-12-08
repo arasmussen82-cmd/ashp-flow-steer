@@ -7,9 +7,9 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.pumpsteer import sensor as sensor_module
-from custom_components.pumpsteer.sensor import PumpSteerSensor
-from custom_components.pumpsteer.thermal_model import ThermalModel
+from custom_components.ashp_flow_steer import sensor as sensor_module
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
+from custom_components.ashp_flow_steer.thermal_model import ThermalModel
 
 
 def _sensor():
@@ -34,7 +34,7 @@ def _sensor():
             "preheat_boost_enabled": False,
         },
     )
-    return PumpSteerSensor(
+    return AshpFlowSteerSensor(
         SimpleNamespace(states=SimpleNamespace(get=states.get)), entry
     ), states
 

@@ -16,7 +16,7 @@ nav_order: 3
 
 ---
 
-PumpSteer has two layers of configuration:
+ASHP Flow Steer has two layers of configuration:
 
 - **HA interface** — sliders, switches, and options you set in Home Assistant. Number/switch changes are immediate; saved integration options are picked up by the integration, and changing the configured Relay Guard relay may trigger an integration reload.
 - **`settings.py`** — advanced constants that require editing the source file and a full HA restart
@@ -26,13 +26,13 @@ PumpSteer has two layers of configuration:
 ## Setup (config flow)
 
 These are set when you first add the integration. You can change them later via
-**Settings → Devices & Services → PumpSteer → Configure**.
+**Settings → Devices & Services → ASHP Flow Steer → Configure**.
 
 | Field | Required | Description |
 |---|---|---|
-| **Indoor temperature sensor** | ✅ | The sensor PumpSteer uses for current indoor temperature. Must be a `sensor` with `device_class: temperature`. |
-| **Outdoor temperature sensor** | ✅ | The real outdoor temperature. PumpSteer manipulates this signal before sending it to the heat pump. |
-| **Electricity price sensor** | ✅ | Today's hourly or 15-minute prices (e.g. Nordpool). PumpSteer accepts a `today` or `raw_today` list with plain numeric entries or objects containing `value` / `price`. |
+| **Indoor temperature sensor** | ✅ | The sensor ASHP Flow Steer uses for current indoor temperature. Must be a `sensor` with `device_class: temperature`. |
+| **Outdoor temperature sensor** | ✅ | The real outdoor temperature. ASHP Flow Steer manipulates this signal before sending it to the heat pump. |
+| **Electricity price sensor** | ✅ | Today's hourly or 15-minute prices (e.g. Nordpool). ASHP Flow Steer accepts a `today` or `raw_today` list with plain numeric entries or objects containing `value` / `price`. |
 | **Tomorrow price sensor** | ✅ | Tomorrow's prices for lookahead braking and preheat. Can be the same entity when it exposes `tomorrow` or `raw_tomorrow`. |
 | **Weather entity** | Optional | A `weather` entity used for forecast-based preheat and precool. Leave empty to disable forecast features. |
 
@@ -43,12 +43,12 @@ invalid optional tomorrow's list is ignored and today's valid prices remain usab
 When entries include `start` / `end` timestamps, every entry must include
 both fields. They must match their slot positions, be consecutive, and identify
 the correct day and time zone. When both `today` and `raw_today` (or their
-tomorrow equivalents) are present, PumpSteer prefers the timestamped `raw_*`
+tomorrow equivalents) are present, ASHP Flow Steer prefers the timestamped `raw_*`
 list to prevent a shortened numeric list from silently changing the inferred
 price interval. A malformed timestamped today list triggers safe mode rather
 than falling back to a potentially misaligned numeric list.
 
-For numeric-only lists, PumpSteer infers the interval from the number of
+For numeric-only lists, ASHP Flow Steer infers the interval from the number of
 entries. This cannot prove whether a list of 48 values is genuinely made of
 30-minute prices or is a truncated 15-minute day; use a provider that exposes
 `raw_today` timestamps to verify slot identity. Boolean values (`true` /
@@ -61,7 +61,7 @@ entries. This cannot prove whether a list of 48 values is genuinely made of
 These can be changed at any time without restarting HA. They take effect on the next
 polling cycle after saving.
 
-Go to **Settings → Devices & Services → PumpSteer → Configure** to access these options.
+Go to **Settings → Devices & Services → ASHP Flow Steer → Configure** to access these options.
 
 | Field | Description | Default |
 |---|---|---|
@@ -75,7 +75,7 @@ Go to **Settings → Devices & Services → PumpSteer → Configure** to access 
 | **Generic output payload template** | YAML payload template for GOS. May use the `fake_temp` variable. | — |
 | **Generic output interval** | Minimum minutes between Generic Output System calls. | 5 min |
 | **Estimated savings: kWh per °C and hour** | Assumed electricity use per °C of signal offset per hour. Used only by the beta **Estimated Savings** sensor; has no effect on control. See [Dashboard Setup](DASHBOARD#how-estimated-savings-is-calculated-beta). | 0.07 |
-| **Show PumpSteer panel in the sidebar** | Adds the built-in PumpSteer page to the Home Assistant sidebar. Display only; turning it off removes the page. | Off |
+| **Show ASHP Flow Steer panel in the sidebar** | Adds the built-in ASHP Flow Steer page to the Home Assistant sidebar. Display only; turning it off removes the page. | Off |
 
 {: .note }
 The notification service is configured directly here in the integration options — no
@@ -85,31 +85,31 @@ separate entity or helper needed. Change it at any time without restarting HA.
 
 ## Number sliders
 
-These appear as entities in the PumpSteer device and can be placed in your dashboard.
+These appear as entities in the ASHP Flow Steer device and can be placed in your dashboard.
 
 ---
 
 ### 🌡️ Target Temperature
 
-**Entity:** `number.pumpsteer_target_temperature`
+**Entity:** `number.ashp_flow_steer_target_temperature`
 **Range:** 16–27 °C · **Step:** 0.5 °C · **Default:** 21 °C
 
-The indoor temperature PumpSteer aims to maintain. The PI controller adjusts the fake
+The indoor temperature ASHP Flow Steer aims to maintain. The PI controller adjusts the fake
 outdoor temperature to drive the heat pump toward this target.
 
 | Setting | Effect |
 |---|---|
-| Higher | PumpSteer works harder to keep the house warmer |
-| Lower | PumpSteer tolerates a cooler indoor temperature |
+| Higher | ASHP Flow Steer works harder to keep the house warmer |
+| Lower | ASHP Flow Steer tolerates a cooler indoor temperature |
 
 ---
 
 ### ☀️ Summer Mode Threshold
 
-**Entity:** `number.pumpsteer_summer_mode_threshold`
+**Entity:** `number.ashp_flow_steer_summer_mode_threshold`
 **Range:** 10–30 °C · **Step:** 0.5 °C · **Default:** 17 °C
 
-When outdoor temperature reaches this value, PumpSteer enters **summer mode** and
+When outdoor temperature reaches this value, ASHP Flow Steer enters **summer mode** and
 stops controlling the heat pump entirely — passing through the real outdoor temperature
 unchanged.
 
@@ -122,10 +122,10 @@ unchanged.
 
 ### ⚡ Saving Level
 
-**Entity:** `number.pumpsteer_saving_level`
+**Entity:** `number.ashp_flow_steer_saving_level`
 **Range:** 0–5 · **Step:** 1 · **Default:** 3
 
-Controls how aggressively PumpSteer trades comfort for savings during expensive price
+Controls how aggressively ASHP Flow Steer trades comfort for savings during expensive price
 periods.
 
 | Level | Behavior | Comfort floor drop allowed |
@@ -148,7 +148,7 @@ mode. This is useful for initial setup and tuning.
 
 ### 🏠 Brake Ramp Time
 
-**Entity:** `number.pumpsteer_brake_ramp_time`
+**Entity:** `number.ashp_flow_steer_brake_ramp_time`
 **Range:** 0.5–10.0 · **Step:** 0.5 · **Default:** 2.0
 
 Controls how long it takes the brake to fully engage (ramp-in) and release (ramp-out).
@@ -173,7 +173,7 @@ ramp_out = clamp(ramp_in × 0.5, 15 min, 60 min)
 | 10.0 | 60 min *(max)* | 30 min | Exceptional thermal mass |
 
 {: .important }
-This slider also controls **pre-brake lead time**. A higher value means PumpSteer
+This slider also controls **pre-brake lead time**. A higher value means ASHP Flow Steer
 starts the brake ramp earlier before an expensive slot, so the brake is fully engaged
 the moment the slot begins. A thermally heavy house needs more lead time.
 
@@ -189,10 +189,10 @@ default; 5.0 bridges 45 minutes; 6.0 bridges 54 minutes; 10.0 bridges 90 minutes
 
 ### 🔥 Preheat Boost
 
-**Entity:** `switch.pumpsteer_preheat_boost`
+**Entity:** `switch.ashp_flow_steer_preheat_boost`
 **Default:** On
 
-When enabled, PumpSteer can build thermal reserve before an upcoming expensive period.
+When enabled, ASHP Flow Steer can build thermal reserve before an upcoming expensive period.
 The ordinary PI controller remains the baseline; preheat adds a bounded forecast-driven
 boost on top.
 
@@ -211,7 +211,7 @@ Preheat is **not** hard-stopped at the normal target temperature. Saving levels 
 allow headroom of 0.3 / 0.5 / 0.7 / 1.0 / 1.5 °C above target. Full boost is available
 up to target, then tapers linearly and reaches zero at `target + headroom`.
 
-Useful diagnostics on `sensor.pumpsteer`:
+Useful diagnostics on `sensor.ashp_flow_steer`:
 
 - `preheat_headroom_c`
 - `preheat_ceiling_c`
@@ -224,7 +224,7 @@ weather source is unreliable.
 
 ### 🔔 Notifications
 
-**Entity:** `switch.pumpsteer_notifications`
+**Entity:** `switch.ashp_flow_steer_notifications`
 **Default:** On
 
 Enables or disables *price* notifications when braking or preheating starts.
@@ -233,7 +233,7 @@ all alerts, braking only, or none. Both this switch and the level must permit
 an alert for one to be sent.
 
 Braking and preheating notifications include the current electricity price from
-the same PumpSteer state that drove the control decision (when valid). Preheating
+the same ASHP Flow Steer state that drove the control decision (when valid). Preheating
 does not assume that the current price is always cheap.
 
 The optional **Repeat notification cooldown** limits alerts only when re-entering
@@ -250,7 +250,7 @@ HA persistent notifications.
 
 ### 🏖️ Holiday Mode
 
-**Entity:** `switch.pumpsteer_holiday_mode`
+**Entity:** `switch.ashp_flow_steer_holiday_mode`
 **Default:** Off
 
 Lowers the target temperature to `HOLIDAY_TEMP` (default 17 °C) while keeping all
@@ -264,7 +264,7 @@ is sent.
 
 ### 📡 Ohmigo Push
 
-**Entity:** `switch.pumpsteer_ohmigo_push`
+**Entity:** `switch.ashp_flow_steer_ohmigo_push`
 **Default:** On
 
 Enables or disables automatic pushing of the fake outdoor temperature to the configured
@@ -278,12 +278,12 @@ Pushes are skipped when:
 
 ### 🛡️ Ohmigo Relay Guard
 
-**Entity:** `switch.pumpsteer_ohmigo_relay_guard`  
+**Entity:** `switch.ashp_flow_steer_ohmigo_relay_guard`  
 **Created only when:** an **Ohmigo Active/Bypass relay** entity is configured  
 **Default on first creation:** Off
 
 The Relay Guard is an optional safety layer for Ohmigo installations where a physical
-Active/Bypass relay determines whether PumpSteer's simulated outdoor-temperature signal
+Active/Bypass relay determines whether ASHP Flow Steer's simulated outdoor-temperature signal
 is connected to the heat pump.
 
 It is deliberately separate from the PI, price, thermal and setpoint-push logic.
@@ -294,7 +294,7 @@ Recovery is allowed only when all three conditions are true:
 2. **Ohmigo Push** is explicitly On
 3. The configured relay explicitly reports `off`
 
-If the relay is `unknown`, `unavailable`, or missing, PumpSteer sends **no relay
+If the relay is `unknown`, `unavailable`, or missing, ASHP Flow Steer sends **no relay
 command**. Ohmigo Push Off inhibits recovery but does not change the relay itself.
 
 When eligible, Relay Guard waits briefly for the device/MQTT state to stabilize, then
@@ -306,7 +306,7 @@ The guard checks after relay/Push state changes, at Home Assistant startup, and 
 low-frequency five-minute safety check. Recovery attempts do not overlap.
 
 `safe_mode` does not disable Relay Guard by itself. If Ohmigo Push remains On,
-PumpSteer may still be forwarding the real outdoor temperature through Ohmigo, so the
+ASHP Flow Steer may still be forwarding the real outdoor temperature through Ohmigo, so the
 Active signal path is still required.
 
 The guard switch restores its explicit On/Off state across Home Assistant restarts.
@@ -317,7 +317,7 @@ states, recovery attempts, and timestamps for the last recovery/failure.
 
 ## `settings.py` — Advanced constants
 
-These are module-level constants in `custom_components/pumpsteer/settings.py`.
+These are module-level constants in `custom_components/ashp_flow_steer/settings.py`.
 They are evaluated once at import time and require a **full HA restart** (not just
 reload) to take effect after editing.
 
@@ -334,7 +334,7 @@ MIN_FAKE_TEMP: Final[float] = -20.0
 MAX_FAKE_TEMP: Final[float] = 25.0
 ```
 
-Hard bounds on the fake outdoor temperature output. PumpSteer will never send a value
+Hard bounds on the fake outdoor temperature output. ASHP Flow Steer will never send a value
 outside this range regardless of PI demand or brake state.
 
 Adjust `MIN_FAKE_TEMP` if your heat pump needs a colder signal to heat at maximum
@@ -354,7 +354,7 @@ PID_OUTPUT_CLAMP: Final[float] = 12.0
 
 | Constant | Effect |
 |---|---|
-| `PID_KP` | Proportional gain — how strongly PumpSteer reacts to current error. Higher = faster but may oscillate. |
+| `PID_KP` | Proportional gain — how strongly ASHP Flow Steer reacts to current error. Higher = faster but may oscillate. |
 | `PID_KI` | Integral gain — corrects long-term drift. Higher = faster correction but more windup risk. |
 | `PID_KD` | Derivative gain — damps fast changes. Leave at 0.0 unless specifically tuning for overshoot. |
 | `PID_INTEGRAL_CLAMP` | Maximum absolute value of the integral term. Prevents windup during extended braking. |
@@ -431,7 +431,7 @@ It is then added on top of the ordinary PI demand.
 PRICE_LOOKAHEAD_HOURS: Final[int] = 6
 ```
 
-How many hours ahead PumpSteer scans for upcoming expensive periods when deciding
+How many hours ahead ASHP Flow Steer scans for upcoming expensive periods when deciding
 whether to pre-brake or preheat.
 
 ---

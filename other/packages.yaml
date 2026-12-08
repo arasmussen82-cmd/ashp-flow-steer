@@ -1,12 +1,12 @@
 # ═══════════════════════════════════════════════════════════
-# TEMPLATE SENSORS packages/pumpsteer.yaml
+# TEMPLATE SENSORS packages/ashp_flow_steer.yaml
 # ═══════════════════════════════════════════════════════════
 template:
   - sensor:
-      - name: "PumpSteer Operating Mode"
+      - name: "ASHP Flow Steer Operating Mode"
         unique_id: ps_operating_mode
         state: >
-          {% set mode = state_attr('sensor.pumpsteer', 'mode') %}
+          {% set mode = state_attr('sensor.ashp_flow_steer', 'mode') %}
           {% if mode == 'normal' %}        Regulating
           {% elif mode == 'preheating' %}  Pre-heating
           {% elif mode == 'pre_braking' %} Brake warming
@@ -18,7 +18,7 @@ template:
           {% else %}                       {{ mode | default('Starting...') | title }}
           {% endif %}
         icon: >
-          {% set mode = state_attr('sensor.pumpsteer', 'mode') %}
+          {% set mode = state_attr('sensor.ashp_flow_steer', 'mode') %}
           {% if mode == 'normal' %}        mdi:tune
           {% elif mode == 'preheating' %}  mdi:fire-alert
           {% elif mode == 'pre_braking' %} mdi:car-brake-alert
@@ -30,13 +30,13 @@ template:
           {% else %}                       mdi:help-circle
           {% endif %}
 
-      - name: "PumpSteer Status"
+      - name: "ASHP Flow Steer Status"
         unique_id: ps_status_summary
         state: >
-          {% set mode = state_attr('sensor.pumpsteer', 'mode') %}
-          {% set price = state_attr('sensor.pumpsteer', 'price_category') | default('') %}
-          {% set indoor = state_attr('sensor.pumpsteer', 'indoor_temperature') | float(0) %}
-          {% set target = state_attr('sensor.pumpsteer', 'target_temperature') | float(0) %}
+          {% set mode = state_attr('sensor.ashp_flow_steer', 'mode') %}
+          {% set price = state_attr('sensor.ashp_flow_steer', 'price_category') | default('') %}
+          {% set indoor = state_attr('sensor.ashp_flow_steer', 'indoor_temperature') | float(0) %}
+          {% set target = state_attr('sensor.ashp_flow_steer', 'target_temperature') | float(0) %}
           {% set diff = (indoor - target) | round(1) %}
           {% if mode == 'normal' %}
             🎛️ Regulating ({{ diff }}°C)
@@ -59,80 +59,80 @@ template:
           {% endif %}
         icon: mdi:information-outline
 
-      - name: "PumpSteer Price"
+      - name: "ASHP Flow Steer Price"
         unique_id: ps_price_category
         state: >
-          {% set cat = state_attr('sensor.pumpsteer', 'price_category') | default('') %}
+          {% set cat = state_attr('sensor.ashp_flow_steer', 'price_category') | default('') %}
           {% if cat == 'cheap' %}    Cheap
           {% elif cat == 'normal' %} Normal
           {% elif cat == 'expensive' %} Expensive
           {% else %}                 Unknown
           {% endif %}
         icon: >
-          {% set cat = state_attr('sensor.pumpsteer', 'price_category') | default('') %}
+          {% set cat = state_attr('sensor.ashp_flow_steer', 'price_category') | default('') %}
           {% if cat == 'cheap' %}    mdi:cash-minus
           {% elif cat == 'normal' %} mdi:cash
           {% elif cat == 'expensive' %} mdi:cash-plus
           {% else %}                 mdi:help-circle
           {% endif %}
 
-      - name: "PumpSteer Temperature Difference"
+      - name: "ASHP Flow Steer Temperature Difference"
         unique_id: ps_temp_diff
         unit_of_measurement: "°C"
         device_class: temperature
         state_class: measurement
         state: >
-          {% set indoor = state_attr('sensor.pumpsteer', 'indoor_temperature') %}
-          {% set target = state_attr('sensor.pumpsteer', 'target_temperature') %}
+          {% set indoor = state_attr('sensor.ashp_flow_steer', 'indoor_temperature') %}
+          {% set target = state_attr('sensor.ashp_flow_steer', 'target_temperature') %}
           {% if indoor is not none and target is not none %}
             {{ (indoor | float(0) - target | float(0)) | round(1) }}
           {% else %}
             unavailable
           {% endif %}
         availability: >
-          {{ state_attr('sensor.pumpsteer', 'indoor_temperature') is not none and
-             state_attr('sensor.pumpsteer', 'target_temperature') is not none }}
+          {{ state_attr('sensor.ashp_flow_steer', 'indoor_temperature') is not none and
+             state_attr('sensor.ashp_flow_steer', 'target_temperature') is not none }}
         icon: mdi:home-thermometer-outline
 
-      - name: "PumpSteer Fake Temp Delta"
+      - name: "ASHP Flow Steer Fake Temp Delta"
         unique_id: ps_fake_temp_delta
         unit_of_measurement: "°C"
         device_class: temperature
         state_class: measurement
         state: >
-          {% set fake = states('sensor.pumpsteer') %}
-          {% set real = state_attr('sensor.pumpsteer', 'outdoor_temperature') %}
+          {% set fake = states('sensor.ashp_flow_steer') %}
+          {% set real = state_attr('sensor.ashp_flow_steer', 'outdoor_temperature') %}
           {% if fake not in ['unknown', 'unavailable'] and real is not none %}
             {{ (fake | float(0) - real | float(0)) | round(1) }}
           {% else %}
             unavailable
           {% endif %}
         availability: >
-          {{ states('sensor.pumpsteer') not in ['unknown', 'unavailable']
-             and state_attr('sensor.pumpsteer', 'outdoor_temperature') is not none }}
+          {{ states('sensor.ashp_flow_steer') not in ['unknown', 'unavailable']
+             and state_attr('sensor.ashp_flow_steer', 'outdoor_temperature') is not none }}
         icon: mdi:swap-horizontal-bold
 
-      - name: "PumpSteer Brake Factor"
+      - name: "ASHP Flow Steer Brake Factor"
         unique_id: ps_brake_factor
         unit_of_measurement: "%"
         state_class: measurement
         state: >
-          {{ (state_attr('sensor.pumpsteer', 'brake_factor') | float(0) * 100) | round(0) }}
+          {{ (state_attr('sensor.ashp_flow_steer', 'brake_factor') | float(0) * 100) | round(0) }}
         icon: mdi:car-brake-alert
 
-      - name: "PumpSteer Is Saving"
+      - name: "ASHP Flow Steer Is Saving"
         unique_id: ps_is_saving
         state: >
-          {% set mode = state_attr('sensor.pumpsteer', 'mode') %}
+          {% set mode = state_attr('sensor.ashp_flow_steer', 'mode') %}
           {{ mode in ['braking', 'brake_hold', 'preheating', 'pre_braking'] }}
         icon: mdi:piggy-bank
 
-      - name: "PumpSteer Holiday Status"
+      - name: "ASHP Flow Steer Holiday Status"
         unique_id: ps_holiday_status
         state: >
-          {% set active = is_state('switch.pumpsteer_holiday_mode', 'on') %}
-          {% set start = states('datetime.pumpsteer_holiday_start') %}
-          {% set end = states('datetime.pumpsteer_holiday_end') %}
+          {% set active = is_state('switch.ashp_flow_steer_holiday_mode', 'on') %}
+          {% set start = states('datetime.ashp_flow_steer_holiday_start') %}
+          {% set end = states('datetime.ashp_flow_steer_holiday_end') %}
           {% if active %}
             {% if end not in ['unknown','unavailable',''] %}
               🏖️ Active until {{ as_datetime(end).strftime('%d/%m %H:%M') }}
@@ -150,11 +150,11 @@ template:
           {% endif %}
         icon: mdi:beach
 
-      - name: "PumpSteer Price Thresholds"
+      - name: "ASHP Flow Steer Price Thresholds"
         unique_id: ps_price_thresholds
         state: >
-          {% set p30 = state_attr('sensor.pumpsteer', 'p30') %}
-          {% set p80 = state_attr('sensor.pumpsteer', 'p80') %}
+          {% set p30 = state_attr('sensor.ashp_flow_steer', 'p30') %}
+          {% set p80 = state_attr('sensor.ashp_flow_steer', 'p80') %}
           {% if p30 is not none and p80 is not none %}
             P30: {{ p30 }} / P80: {{ p80 }} SEK
           {% else %}

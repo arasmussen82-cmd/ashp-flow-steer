@@ -11,12 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ha_test_stubs  # noqa: F401
 
-from custom_components.pumpsteer import sensor as sensor_module
-from custom_components.pumpsteer.electricity_price import (
+from custom_components.ashp_flow_steer import sensor as sensor_module
+from custom_components.ashp_flow_steer.electricity_price import (
     PRICE_EXPENSIVE,
     PRICE_NORMAL,
 )
-from custom_components.pumpsteer.sensor import MODE_PI, PumpSteerSensor
+from custom_components.ashp_flow_steer.sensor import MODE_PI, AshpFlowSteerSensor
 
 
 class _DummyState:
@@ -60,7 +60,7 @@ def _make_sensor():
             "preheat_boost_enabled": False,
         },
     )
-    return PumpSteerSensor(_DummyHass(), entry)
+    return AshpFlowSteerSensor(_DummyHass(), entry)
 
 
 def _run_control_cycle(sensor, monkeypatch, now):

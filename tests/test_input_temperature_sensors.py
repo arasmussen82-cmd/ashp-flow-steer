@@ -10,13 +10,13 @@ import pytest
 from test_safe_mode_output import setup_sensor  # noqa: F401
 from test_temperature_input_safety import _report, control  # noqa: F401
 
-from custom_components.pumpsteer import sensor as sensor_module
+from custom_components.ashp_flow_steer import sensor as sensor_module
 
 
 @pytest.fixture
 def temperatures(request):
     controller, states, clock = request.getfixturevalue("control")
-    sensor_class = getattr(sensor_module, "PumpSteerInputTemperatureSensor", None)
+    sensor_class = getattr(sensor_module, "AshpFlowSteerInputTemperatureSensor", None)
     assert sensor_class is not None, "The two input temperature sensors are missing"
     entities = [
         sensor_class(controller, key)
@@ -98,12 +98,14 @@ def test_start_restore_then_reload_uses_live_values(temperatures, monkeypatch):
     asyncio.run(controller.async_will_remove_from_hass())
     assert [e.available for e in entities] == [False, False]
     # A reload uses a new controller and the same per-entry entity identities.
-    reloaded = sensor_module.PumpSteerSensor(controller.hass, controller._config_entry)
+    reloaded = sensor_module.AshpFlowSteerSensor(
+        controller.hass, controller._config_entry
+    )
     reloaded.async_write_ha_state = lambda: None
     monkeypatch.setattr(reloaded, "async_get_last_extra_data", no_extra, raising=False)
     asyncio.run(reloaded.async_added_to_hass())
     replacements = [
-        sensor_module.PumpSteerInputTemperatureSensor(reloaded, e._key)
+        sensor_module.AshpFlowSteerInputTemperatureSensor(reloaded, e._key)
         for e in entities
     ]
     for entity in replacements:
@@ -157,7 +159,7 @@ def test_entity_contract_and_translated_names(temperatures):
     for entity in entities:
         assert entity._attr_device_info is controller._attr_device_info
         assert entity._attr_device_info["identifiers"] == {
-            ("pumpsteer", "safe-mode-test")
+            ("ashp_flow_steer", "safe-mode-test")
         }
         assert entity._attr_native_unit_of_measurement == "°C"
         assert entity._attr_device_class == "temperature"
@@ -269,14 +271,14 @@ def test_setup_registers_two_inputs_with_original_controller(request):
 def test_control_temperature_keeps_legacy_id_suggestion(temperatures):
     controller, _, _, _, _ = temperatures
     # Notification setup precedes entity registration and watches this default ID.
-    assert controller.entity_id == "sensor.pumpsteer"
+    assert controller.entity_id == "sensor.ashp_flow_steer"
     assert controller.unique_id == "safe-mode-test"
 
 
 def test_entity_added_mid_cycle_waits_for_completed_snapshot(temperatures, monkeypatch):
     controller, states, _, _, _ = temperatures
     asyncio.run(controller.async_update())
-    late_entity = sensor_module.PumpSteerInputTemperatureSensor(
+    late_entity = sensor_module.AshpFlowSteerInputTemperatureSensor(
         controller, "outdoor_temperature"
     )
     late_entity.hass = controller.hass

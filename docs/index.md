@@ -1,10 +1,10 @@
 ---
 layout: home
-title: PumpSteer
+title: ASHP Flow Steer
 nav_order: 1
 ---
 
-# 🔥 PumpSteer
+# 🔥 ASHP Flow Steer
 {: .fs-9 }
 
 Smart heat pump optimization for Home Assistant.
@@ -14,18 +14,18 @@ Smart heat pump optimization for Home Assistant.
 
 ---
 
-PumpSteer is a Home Assistant custom integration that saves money on electricity by
+ASHP Flow Steer is a Home Assistant custom integration that saves money on electricity by
 dynamically adjusting the **virtual outdoor temperature** sent to your heat pump
 controller — without any cloud dependency, machine learning, or black-box logic.
 
-Everything PumpSteer does is explainable directly from its inputs.
+Everything ASHP Flow Steer does is explainable directly from its inputs.
 
 ---
 
 ## How it works
 
 Your heat pump has a heating curve: the colder it thinks it is outside, the harder it
-heats. PumpSteer sits between your outdoor sensor and the heat pump controller and
+heats. ASHP Flow Steer sits between your outdoor sensor and the heat pump controller and
 sends a calculated **fake outdoor temperature** instead of the real one.
 
 By raising the fake temperature during expensive electricity slots, the heat pump
@@ -97,7 +97,7 @@ fake_outdoor_temp = PI_output + brake_overlay + preheat_boost
 ---
 
 {: .warning }
-**Disclaimer:** Heating is a critical system. Use PumpSteer at your own risk. Always
+**Disclaimer:** Heating is a critical system. Use ASHP Flow Steer at your own risk. Always
 monitor behavior after installation and ensure your fallback (safe mode) works correctly.
 
 ---

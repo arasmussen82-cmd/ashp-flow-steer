@@ -1,6 +1,6 @@
 """Flow (supply) temperature setpoint output.
 
-PumpSteer's controller works in "virtual outdoor temperature" degrees. In flow
+ASHP Flow Steer's controller works in "virtual outdoor temperature" degrees. In flow
 setpoint mode that value is not sent to the heat pump. It is translated through
 a heating curve into a flow temperature setpoint, so PI, braking and preheating
 behave as before while the heat pump keeps its real outdoor sensor.

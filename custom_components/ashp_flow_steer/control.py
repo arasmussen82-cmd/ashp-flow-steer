@@ -1,10 +1,10 @@
 """
-PumpSteer control module.
+ASHP Flow Steer control module.
 
 Contains:
   - PIResult / PIController  — discrete-time PI controller used by sensor.py
 
-Note: PumpSteerConfigFlow lives in config_flow.py (the standard HA location).
+Note: AshpFlowSteerConfigFlow lives in config_flow.py (the standard HA location).
 The duplicate class that was previously in this file has been removed.
 """
 
@@ -33,7 +33,7 @@ class PIResult:
 
 class PIController:
     """
-    Discrete-time PI controller for PumpSteer.
+    Discrete-time PI controller for ASHP Flow Steer.
     offset < 0 → heat more (sensor.py negates to get positive demand).
     Anti-windup via integral clamp.
     brake_behavior='freeze' keeps integral constant while braking.

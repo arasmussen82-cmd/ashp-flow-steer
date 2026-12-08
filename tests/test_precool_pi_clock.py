@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.pumpsteer import sensor as sensor_module
-from custom_components.pumpsteer.sensor import PumpSteerSensor
+from custom_components.ashp_flow_steer import sensor as sensor_module
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
 
 def _sensor(monkeypatch, holiday=False, aggressiveness=3):
@@ -35,7 +35,7 @@ def _sensor(monkeypatch, holiday=False, aggressiveness=3):
         return holiday
 
     monkeypatch.setattr(sensor_module, "async_update_holiday", holiday_mode)
-    return PumpSteerSensor(
+    return AshpFlowSteerSensor(
         SimpleNamespace(states=SimpleNamespace(get=states.get)), entry
     ), states
 

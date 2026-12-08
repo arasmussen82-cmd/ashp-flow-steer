@@ -28,13 +28,13 @@ async def async_setup_entry(
 ) -> None:
     async_add_entities(
         [
-            PumpSteerDateTimeEntity(entry, key, name, icon)
+            AshpFlowSteerDateTimeEntity(entry, key, name, icon)
             for key, name, icon in DATETIME_ENTITIES
         ]
     )
 
 
-class PumpSteerDateTimeEntity(RestoreEntity, DateTimeEntity):
+class AshpFlowSteerDateTimeEntity(RestoreEntity, DateTimeEntity):
     _attr_has_entity_name = True
 
     def __init__(self, entry: ConfigEntry, key: str, name: str, icon: str) -> None:
@@ -46,9 +46,9 @@ class PumpSteerDateTimeEntity(RestoreEntity, DateTimeEntity):
         self._attr_native_value: datetime | None = None
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="PumpSteer",
+            name="ASHP Flow Steer",
             manufacturer="Johan Alvedal",
-            model="PumpSteer",
+            model="ASHP Flow Steer",
         )
 
     @property

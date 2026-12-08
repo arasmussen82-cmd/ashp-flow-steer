@@ -18,7 +18,7 @@ nav_order: 10
 
 ## Current release line: 2.3.x
 
-PumpSteer 2.3.x adds an optional built-in sidebar panel and a beta savings estimate on
+ASHP Flow Steer 2.3.x adds an optional built-in sidebar panel and a beta savings estimate on
 top of the PI-first control core, which has gained stronger comfort protection,
 forecast-aware preheating, clearer brake-state observability and more resilient Ohmigo
 output handling through the 2.2.x releases.
@@ -28,8 +28,8 @@ See the [Changelog](CHANGELOG) for release-by-release details.
 ### Delivered in 2.3.x
 
 - ✅ Optional sidebar panel: live status, 24 h price plan with expected action per slot, mode explanation, comfort history and settings with help texts
-- ✅ `sensor.pumpsteer_estimated_savings` (beta, observational only)
-- ✅ `price_offset_c`, `price_reference` and `price_plan` diagnostics on `sensor.pumpsteer`
+- ✅ `sensor.ashp_flow_steer_estimated_savings` (beta, observational only)
+- ✅ `price_offset_c`, `price_reference` and `price_plan` diagnostics on `sensor.ashp_flow_steer`
 
 ### Delivered in 2.2.x
 
@@ -60,7 +60,7 @@ See the [Changelog](CHANGELOG) for release-by-release details.
 ### 1. Keep comfort regulation active when price data is unavailable
 
 Today, missing price data enters safe mode and passes through the real outdoor
-temperature. Review whether PumpSteer can instead keep the normal PI comfort loop
+temperature. Review whether ASHP Flow Steer can instead keep the normal PI comfort loop
 running while disabling only price-dependent overlays.
 
 The desired fail-safe principle is:
@@ -73,7 +73,7 @@ This change must remain explicit and easy to diagnose.
 
 ### 2. Review preheat → pre-brake transition
 
-Verify how stored thermal reserve is handled when PumpSteer has preheated the house
+Verify how stored thermal reserve is handled when ASHP Flow Steer has preheated the house
 and then enters the pre-brake window before the expensive period.
 
 Goals:

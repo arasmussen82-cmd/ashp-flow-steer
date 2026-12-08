@@ -24,7 +24,9 @@ def version_files(tmp_path: Path) -> tuple[Path, Path]:
     manifest = tmp_path / "manifest.json"
     settings = tmp_path / "settings.py"
     manifest.write_text(json.dumps({"version": "2.2.4"}), encoding="utf-8")
-    settings.write_text('PUMPSTEER_VERSION: Final[str] = "2.2.4"\n', encoding="utf-8")
+    settings.write_text(
+        'ASHP_FLOW_STEER_VERSION: Final[str] = "2.2.4"\n', encoding="utf-8"
+    )
     return manifest, settings
 
 
@@ -39,7 +41,9 @@ def test_matching_release_tag_is_accepted(version_files):
 
 def test_mismatched_source_versions_are_rejected(version_files):
     manifest, settings = version_files
-    settings.write_text('PUMPSTEER_VERSION: Final[str] = "2.2.5"\n', encoding="utf-8")
+    settings.write_text(
+        'ASHP_FLOW_STEER_VERSION: Final[str] = "2.2.5"\n', encoding="utf-8"
+    )
     with pytest.raises(ValueError, match="Version mismatch"):
         validate_versions(manifest, settings)
 
@@ -54,7 +58,7 @@ def test_invalid_or_mismatched_release_tags_are_rejected(version_files, tag):
 def test_missing_version_constant_is_rejected(version_files):
     manifest, settings = version_files
     settings.write_text("PID_KP = 2.4\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="PUMPSTEER_VERSION not found"):
+    with pytest.raises(ValueError, match="ASHP_FLOW_STEER_VERSION not found"):
         validate_versions(manifest, settings)
 
 
@@ -136,20 +140,20 @@ def test_malformed_manifest_version_is_rejected(version_files, version):
 
 
 def test_prerelease_manifest_version_is_accepted(tmp_path):
-    folder = tmp_path / "pumpsteer"
+    folder = tmp_path / "ashp_flow_steer"
     folder.mkdir()
     manifest = folder / "manifest.json"
     settings = folder / "settings.py"
     manifest.write_text(
-        json.dumps({"domain": "pumpsteer", "version": "2.3.0-beta.1"}),
+        json.dumps({"domain": "ashp_flow_steer", "version": "2.3.0-beta.1"}),
         encoding="utf-8",
     )
-    settings.write_text('PUMPSTEER_VERSION = "2.3.0-beta.1"\n', encoding="utf-8")
+    settings.write_text('ASHP_FLOW_STEER_VERSION = "2.3.0-beta.1"\n', encoding="utf-8")
     assert validate_versions(manifest, settings, tag="v2.3.0-beta.1") == "2.3.0-beta.1"
 
 
 def test_manifest_domain_must_match_folder(tmp_path):
-    folder = tmp_path / "pumpsteer"
+    folder = tmp_path / "ashp_flow_steer"
     folder.mkdir()
     manifest = folder / "manifest.json"
     manifest.write_text(
@@ -169,7 +173,7 @@ def test_repository_hacs_json_is_valid():
 def _write_hacs(tmp_path, data):
     hacs = tmp_path / "hacs.json"
     hacs.write_text(json.dumps(data), encoding="utf-8")
-    integration = tmp_path / "custom_components" / "pumpsteer"
+    integration = tmp_path / "custom_components" / "ashp_flow_steer"
     integration.mkdir(parents=True)
     return hacs, integration
 
@@ -178,9 +182,9 @@ def _write_hacs(tmp_path, data):
     ("data", "match"),
     [
         ({"homeassistant": "2024.4.0"}, "non-empty name"),
-        ({"name": "PumpSteer", "domains": ["pumpsteer"]}, "unknown keys"),
-        ({"name": "PumpSteer", "homeassistant": "2024.4"}, "homeassistant"),
-        ({"name": "PumpSteer", "homeassistant": 2024}, "homeassistant"),
+        ({"name": "ASHP Flow Steer", "domains": ["ashp_flow_steer"]}, "unknown keys"),
+        ({"name": "ASHP Flow Steer", "homeassistant": "2024.4"}, "homeassistant"),
+        ({"name": "ASHP Flow Steer", "homeassistant": 2024}, "homeassistant"),
     ],
 )
 def test_invalid_hacs_json_is_rejected(tmp_path, data, match):
@@ -191,13 +195,13 @@ def test_invalid_hacs_json_is_rejected(tmp_path, data, match):
 
 def test_beta_minimum_ha_version_is_accepted(tmp_path):
     hacs, integration = _write_hacs(
-        tmp_path, {"name": "PumpSteer", "homeassistant": "2026.11.0b0"}
+        tmp_path, {"name": "ASHP Flow Steer", "homeassistant": "2026.11.0b0"}
     )
     validate_hacs_json(hacs, integration)
 
 
 def test_duplicate_hacs_json_in_integration_is_rejected(tmp_path):
-    hacs, integration = _write_hacs(tmp_path, {"name": "PumpSteer"})
+    hacs, integration = _write_hacs(tmp_path, {"name": "ASHP Flow Steer"})
     (integration / "hacs.json").write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="only exist in the repository root"):
         validate_hacs_json(hacs, integration)

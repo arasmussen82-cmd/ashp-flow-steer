@@ -2,18 +2,18 @@
 
 ## Supported Versions
 
-PumpSteer is a Home Assistant custom integration. Security fixes are normally provided for the latest released version only.
+ASHP Flow Steer is a Home Assistant custom integration. Security fixes are normally provided for the latest released version only.
 
 | Version        | Supported |
 | -------------- | --------- |
 | Latest release | ✅         |
 | Older releases | ❌         |
 
-Users are encouraged to keep PumpSteer updated through HACS or by installing the latest release from GitHub.
+Users are encouraged to keep ASHP Flow Steer updated through HACS or by installing the latest release from GitHub.
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in PumpSteer, please do **not** open a public GitHub issue with sensitive details.
+If you discover a security vulnerability in ASHP Flow Steer, please do **not** open a public GitHub issue with sensitive details.
 
 Instead, report it by contacting the maintainer directly through GitHub.
 
@@ -21,7 +21,7 @@ When reporting a vulnerability, please include:
 
 * A clear description of the issue
 * Steps to reproduce it, if possible
-* Which PumpSteer version you are using
+* Which ASHP Flow Steer version you are using
 * Which Home Assistant version you are using
 * Any relevant logs, with private information removed
 

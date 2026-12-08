@@ -60,19 +60,19 @@ _ha_weather.ATTR_FORECAST = "forecast"  # type: ignore[attr-defined]
 _src = (
     pathlib.Path(__file__).parent.parent
     / "custom_components"
-    / "pumpsteer"
+    / "ashp_flow_steer"
     / "forecast.py"
 )
-_spec = importlib.util.spec_from_file_location("pumpsteer_forecast", _src)
+_spec = importlib.util.spec_from_file_location("ashp_flow_steer_forecast", _src)
 assert _spec is not None
 assert _spec.loader is not None
 
 _mod = importlib.util.module_from_spec(_spec)
-sys.modules["pumpsteer_forecast"] = _mod
+sys.modules["ashp_flow_steer_forecast"] = _mod
 _spec.loader.exec_module(_mod)
 
 # Clean up all temporary homeassistant stubs so other tests see the real modules.
-sys.modules.pop("pumpsteer_forecast", None)
+sys.modules.pop("ashp_flow_steer_forecast", None)
 
 for name in list(sys.modules):
     if name == "homeassistant" or name.startswith("homeassistant."):

@@ -13,8 +13,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from custom_components.pumpsteer import relay_guard  # noqa: E402
-from custom_components.pumpsteer.sensor import PumpSteerSensor  # noqa: E402
+from custom_components.ashp_flow_steer import relay_guard  # noqa: E402
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor  # noqa: E402
 
 
 async def main():
@@ -54,13 +54,16 @@ async def main():
     await registry.async_load()
     for key, object_id in (("ohmigo_enabled", "push"), ("ohmigo_relay_guard", "guard")):
         entity = registry.async_get_or_create(
-            "switch", "pumpsteer", f"isolated_{key}", suggested_object_id=object_id
+            "switch",
+            "ashp_flow_steer",
+            f"isolated_{key}",
+            suggested_object_id=object_id,
         )
         hass.states.async_set(entity.entity_id, "on")
     hass.states.async_set("switch.relay", "off")
     guard = relay_guard.OhmigoRelayGuard(hass, entry, "switch.relay")
-    hass.data["pumpsteer"] = {entry.entry_id: {"relay_guard": guard}}
-    sensor = PumpSteerSensor(hass, entry)
+    hass.data["ashp_flow_steer"] = {entry.entry_id: {"relay_guard": guard}}
+    sensor = AshpFlowSteerSensor(hass, entry)
     sensor.async_write_ha_state = lambda: None
 
     async def prices(*args):

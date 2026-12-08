@@ -18,12 +18,12 @@ nav_order: 9
 
 ## Safe Mode is active
 
-**Symptom:** `sensor.pumpsteer` attribute `mode` reads `safe_mode`. The fake
+**Symptom:** `sensor.ashp_flow_steer` attribute `mode` reads `safe_mode`. The fake
 temperature equals the real outdoor temperature.
 
 **Cause:** One or more required inputs are missing or invalid.
 
-**Diagnosis:** Check the `status` attribute of `sensor.pumpsteer` — it contains the
+**Diagnosis:** Check the `status` attribute of `sensor.ashp_flow_steer` — it contains the
 specific reason, e.g.:
 
 ```
@@ -42,11 +42,11 @@ safe_mode: No price data from today='sensor.elpris_spot_avgifter', tomorrow='...
 
 Safe mode resolves itself as soon as valid data is available. No restart needed.
 
-**Right after a Home Assistant restart**, PumpSteer only trusts temperatures reported
+**Right after a Home Assistant restart**, ASHP Flow Steer only trusts temperatures reported
 after HA has started, so cached values from before the restart are not used. A sensor
 that reports again within the window is accepted immediately. Sensors that only report
 when the value changes (many BLE and some Zigbee thermometers) may stay silent; after
-5 minutes PumpSteer uses their current value anyway. Values marked `restored` are never
+5 minutes ASHP Flow Steer uses their current value anyway. Values marked `restored` are never
 used. Reloading the integration while HA is running uses the current values directly.
 
 ---
@@ -55,7 +55,7 @@ used. Reloading the integration while HA is running uses the current values dire
 
 **Symptom:** Safe mode due to missing price data, or `price_category` is always `normal`.
 
-**Diagnosis:** PumpSteer accepts these list attributes on the configured electricity
+**Diagnosis:** ASHP Flow Steer accepts these list attributes on the configured electricity
 price entities:
 
 - `today` or `raw_today` — today's prices
@@ -75,11 +75,11 @@ Each item must be a dict with a `value` or `price` key, or a plain number:
 3. Verify `today` or `raw_today` contains a list with usable numeric prices
 
 If neither supported attribute exists, your price integration may use a different
-format. Check the integration's documentation. PumpSteer accepts plain numbers and
+format. Check the integration's documentation. ASHP Flow Steer accepts plain numbers and
 objects with a numeric `value` or `price` field.
 
 {: .note }
-PumpSteer supports both hourly (24 slots/day) and 15-minute (96 slots/day) price
+ASHP Flow Steer supports both hourly (24 slots/day) and 15-minute (96 slots/day) price
 intervals. The interval is detected automatically from the price data.
 
 ---
@@ -94,12 +94,12 @@ does not rise.
 1. **Comfort floor is preventing braking or pre-braking**
    The indoor temperature is below the comfort floor (`target − allowed_drop`).
    This blocks a new pre-brake and releases an existing brake/pre-brake ramp.
-   Check `comfort_floor_c` in `sensor.pumpsteer` attributes.
+   Check `comfort_floor_c` in `sensor.ashp_flow_steer` attributes.
    Lower aggressiveness or raise target temperature.
 
 2. **Price is not classified as expensive**
    P80 threshold may be higher than today's peak price.
-   Check `p80` attribute on `sensor.pumpsteer`. If all prices are below P80, no
+   Check `p80` attribute on `sensor.ashp_flow_steer`. If all prices are below P80, no
    slot is classified as expensive.
    Also check that `ABSOLUTE_CHEAP_LIMIT` (default 0.50 SEK/kWh) is not making
    all slots cheap — this triggers when P80 itself is below the limit.
@@ -121,7 +121,7 @@ the mode changes to `brake_hold`.
 **Possible causes:**
 
 1. **Short-dip bridge is active**
-   PumpSteer holds the current brake factor only when the next expensive period starts
+   ASHP Flow Steer holds the current brake factor only when the next expensive period starts
    within the bridge window `max(BRAKE_HOLD_MINUTES, ramp_in + ramp_out)` — 30 min at
    the default Brake Ramp Time, longer for heavier houses. The effective window is shown
    in `bridge_limit_minutes`. If the next expensive period is farther away, the brake
@@ -132,7 +132,7 @@ the mode changes to `brake_hold`.
    the brake remains active.
 
 3. **`bridge_short_dip` is active**
-   If an expensive period is coming within the configured bridge window, PumpSteer
+   If an expensive period is coming within the configured bridge window, ASHP Flow Steer
    preserves the current brake factor across the short dip. The factor should stay flat,
    not continue ramping upward. Check `bridge_short_dip`, `minutes_until_expensive`, and
    `bridge_limit_minutes` in the sensor attributes.
@@ -149,7 +149,7 @@ mid-day. This is intentional — it prevents brake release during an ongoing exp
 period due to threshold drift.
 
 If thresholds seem clearly wrong:
-- Check `p30` and `p80` attributes on `sensor.pumpsteer`
+- Check `p30` and `p80` attributes on `sensor.ashp_flow_steer`
 - Compare with today's actual price spread
 - Thresholds refresh at midnight when new price data arrives
 
@@ -168,19 +168,19 @@ classification thresholds.
 1. Check the thermal headroom.
    Preheat can continue slightly above target, but the boost tapers to zero at
    `target + preheat_headroom_c`. Check `preheat_headroom_c`,
-   `preheat_ceiling_c`, and `preheat_headroom_factor` on `sensor.pumpsteer`.
+   `preheat_ceiling_c`, and `preheat_headroom_factor` on `sensor.ashp_flow_steer`.
    At a headroom factor of 0.0, extra preheat is intentionally blocked.
 
-2. Check `sensor.pumpsteer_thermal_outlook`.
+2. Check `sensor.ashp_flow_steer_thermal_outlook`.
    When ThermalOutlook is available, `preheat_worthwhile` must be true and
    `preheat_strength` scales how much boost is used. If ThermalOutlook cannot be
-   built, PumpSteer falls back to the simpler `_forecast_is_cold()` check.
+   built, ASHP Flow Steer falls back to the simpler `_forecast_is_cold()` check.
 
 3. Check that valid future price data exists.
    Preheat only runs when an expensive period is inside the configured lookahead.
    Tomorrow data is needed when that period crosses into the next day.
 
-4. Check that `switch.pumpsteer_preheat_boost` is on.
+4. Check that `switch.ashp_flow_steer_preheat_boost` is on.
 
 The maximum preheat headroom is 0.3 / 0.5 / 0.7 / 1.0 / 1.5 °C for saving levels
 1 through 5 respectively.
@@ -189,7 +189,7 @@ The maximum preheat headroom is 0.3 / 0.5 / 0.7 / 1.0 / 1.5 °C for saving level
 
 ## Fake temperature seems too extreme
 
-**Symptom:** `sensor.pumpsteer` state is at or near `MIN_FAKE_TEMP` or `MAX_FAKE_TEMP`.
+**Symptom:** `sensor.ashp_flow_steer` state is at or near `MIN_FAKE_TEMP` or `MAX_FAKE_TEMP`.
 
 **During normal mode:** A very low fake temperature means the PI is demanding maximum
 heating — large error between target and indoor temperature. Check that your target
@@ -224,11 +224,11 @@ ago, check the logs for restore errors and report it as a bug.
 
 ## Ohmigo push not working
 
-**Symptom:** `sensor.pumpsteer` updates correctly but Ohmigo value does not change.
+**Symptom:** `sensor.ashp_flow_steer` updates correctly but Ohmigo value does not change.
 
 **Check these:**
 
-1. `switch.pumpsteer_ohmigo_push` is `on`
+1. `switch.ashp_flow_steer_ohmigo_push` is `on`
 2. The Ohmigo entity ID in the options flow matches the actual entity
 3. At least `ohmigo_interval_minutes` have passed since the last Ohmigo command
 4. Changes smaller than 0.2 °C are treated as an unchanged setpoint, but the current setpoint is still resent when the interval is due to keep the Ohmigo watchdog alive
@@ -243,8 +243,8 @@ Check HA debug logs for `Ohmigo push` or `Ohmigo keepalive resend` messages to c
 
 Check these gates:
 
-1. `switch.pumpsteer_ohmigo_relay_guard` is `on`
-2. `switch.pumpsteer_ohmigo_push` (Ohmigo Push) is explicitly `on`
+1. `switch.ashp_flow_steer_ohmigo_relay_guard` is `on`
+2. `switch.ashp_flow_steer_ohmigo_push` (Ohmigo Push) is explicitly `on`
 3. The configured relay explicitly reports `off`
 
 If the relay is `unknown`, `unavailable` or missing, Relay Guard intentionally sends
@@ -271,14 +271,14 @@ real outdoor temperature, so the Active path can still be required.
 
 ## Sidebar panel does not appear or looks outdated
 
-1. Check that **Show PumpSteer panel in the sidebar** is enabled under
-   **Settings → Devices & Services → PumpSteer → Configure**.
+1. Check that **Show ASHP Flow Steer panel in the sidebar** is enabled under
+   **Settings → Devices & Services → ASHP Flow Steer → Configure**.
 2. Reload the browser. The panel file is cache-busted on its modification time, but
    some browsers and the companion app hold on to the old version.
-3. Check **Settings → System → Logs** for `PumpSteer panel could not be updated`. A
+3. Check **Settings → System → Logs** for `ASHP Flow Steer panel could not be updated`. A
    panel failure never blocks the integration itself.
 
-If the savings section is missing, `sensor.pumpsteer_estimated_savings` is probably
+If the savings section is missing, `sensor.ashp_flow_steer_estimated_savings` is probably
 disabled. The chart reads long-term statistics, which are compiled once per hour, so a
 fresh install shows no savings bars during the first hour.
 
@@ -286,40 +286,40 @@ fresh install shows no savings bars during the first hour.
 
 ## Useful Developer Tools queries
 
-In **Developer Tools → Template**, you can inspect PumpSteer state directly:
+In **Developer Tools → Template**, you can inspect ASHP Flow Steer state directly:
 
 ```yaml
 # Current mode and fake temperature
-{{ states('sensor.pumpsteer') }}
-{{ state_attr('sensor.pumpsteer', 'mode') }}
-{{ state_attr('sensor.pumpsteer', 'price_category') }}
-{{ state_attr('sensor.pumpsteer', 'current_price') }}
-{{ state_attr('sensor.pumpsteer', 'current_price_unit') }}
-{{ state_attr('sensor.pumpsteer', 'brake_factor') }}
-{{ state_attr('sensor.pumpsteer', 'p30') }}
-{{ state_attr('sensor.pumpsteer', 'p80') }}
-{{ state_attr('sensor.pumpsteer', 'thermal_k') }}
-{{ state_attr('sensor.pumpsteer', 'thermal_k_valid') }}
-{{ state_attr('sensor.pumpsteer', 'thermal_k_samples') }}
+{{ states('sensor.ashp_flow_steer') }}
+{{ state_attr('sensor.ashp_flow_steer', 'mode') }}
+{{ state_attr('sensor.ashp_flow_steer', 'price_category') }}
+{{ state_attr('sensor.ashp_flow_steer', 'current_price') }}
+{{ state_attr('sensor.ashp_flow_steer', 'current_price_unit') }}
+{{ state_attr('sensor.ashp_flow_steer', 'brake_factor') }}
+{{ state_attr('sensor.ashp_flow_steer', 'p30') }}
+{{ state_attr('sensor.ashp_flow_steer', 'p80') }}
+{{ state_attr('sensor.ashp_flow_steer', 'thermal_k') }}
+{{ state_attr('sensor.ashp_flow_steer', 'thermal_k_valid') }}
+{{ state_attr('sensor.ashp_flow_steer', 'thermal_k_samples') }}
 
 # Thermal outlook
-{{ state_attr('sensor.pumpsteer_thermal_outlook', 'preheat_worthwhile') }}
-{{ state_attr('sensor.pumpsteer_thermal_outlook', 'preheat_strength') }}
-{{ state_attr('sensor.pumpsteer_thermal_outlook', 'warming_trend') }}
-{{ state_attr('sensor.pumpsteer_thermal_outlook', 'night_min_temp') }}
+{{ state_attr('sensor.ashp_flow_steer_thermal_outlook', 'preheat_worthwhile') }}
+{{ state_attr('sensor.ashp_flow_steer_thermal_outlook', 'preheat_strength') }}
+{{ state_attr('sensor.ashp_flow_steer_thermal_outlook', 'warming_trend') }}
+{{ state_attr('sensor.ashp_flow_steer_thermal_outlook', 'night_min_temp') }}
 ```
 
 ---
 
-## PumpSteer diagnostic log files
+## ASHP Flow Steer diagnostic log files
 
-PumpSteer writes a structured diagnostic log to:
+ASHP Flow Steer writes a structured diagnostic log to:
 
 ```
 /config/pump.log
 ```
 
-The log is **diagnostic only**. PumpSteer does not read log entries back into the
+The log is **diagnostic only**. ASHP Flow Steer does not read log entries back into the
 controller and does not use `pump.log` for PI control, price braking, preheat decisions,
 or ThermalModel calculations. Deleting old diagnostic logs therefore does not change
 control behavior.
@@ -327,12 +327,12 @@ control behavior.
 Current versions do not use a `/config/pumplog/` directory. If such a directory exists,
 it is legacy data from an older setup and can be removed.
 
-Log rotation is simple: when PumpSteer initializes, a `pump.log` larger than 1 MB is
+Log rotation is simple: when ASHP Flow Steer initializes, a `pump.log` larger than 1 MB is
 renamed to `pump.log.1`, replacing any older `pump.log.1` file.
 
 {: .note }
 Old rotated logs and legacy `pumplog` files can be deleted at any time. Avoid deleting
-the active `/config/pump.log` while Home Assistant is running, because PumpSteer may
+the active `/config/pump.log` while Home Assistant is running, because ASHP Flow Steer may
 still have the file open. If the active file is removed, perform a full Home Assistant
 restart to ensure a new `pump.log` is created and logging resumes normally.
 
@@ -340,17 +340,17 @@ restart to ensure a new `pump.log` is created and logging resumes normally.
 
 ## Enabling debug logging
 
-Add this to your `configuration.yaml` to get detailed PumpSteer logs:
+Add this to your `configuration.yaml` to get detailed ASHP Flow Steer logs:
 
 ```yaml
 logger:
   default: warning
   logs:
-    custom_components.pumpsteer: debug
+    custom_components.ashp_flow_steer: debug
 ```
 
 Reload the Logger integration (or restart HA), then check **Settings → System → Logs**.
-PumpSteer will log PI calculations, mode transitions, price threshold computations,
+ASHP Flow Steer will log PI calculations, mode transitions, price threshold computations,
 brake ramp updates, and Ohmigo push events.
 
 ---
@@ -358,9 +358,9 @@ brake ramp updates, and Ohmigo push events.
 ## Safety reminder
 
 {: .warning }
-Heating is a critical system. In safe mode PumpSteer passes through the real outdoor
+Heating is a critical system. In safe mode ASHP Flow Steer passes through the real outdoor
 temperature when that sensor is still available, so the heat pump can continue on its
-own heating curve. If the outdoor sensor itself is unavailable, PumpSteer's output is
+own heating curve. If the outdoor sensor itself is unavailable, ASHP Flow Steer's output is
 also unavailable. Monitor the system after installation and configuration changes.
 
 ### How temperature inputs are validated

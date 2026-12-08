@@ -6,8 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.pumpsteer import ohmigo
-from custom_components.pumpsteer.sensor import MODE_PI, MODE_SAFE, PumpSteerSensor
+from custom_components.ashp_flow_steer import ohmigo
+from custom_components.ashp_flow_steer.sensor import (
+    MODE_PI,
+    MODE_SAFE,
+    AshpFlowSteerSensor,
+)
 
 
 class _Services:
@@ -63,7 +67,7 @@ def setup_sensor(monkeypatch):
         "homeassistant.helpers.template", fromlist=["Template"]
     )
     monkeypatch.setattr(template_module, "Template", _Template, raising=False)
-    return PumpSteerSensor(hass, entry), states, clock
+    return AshpFlowSteerSensor(hass, entry), states, clock
 
 
 @pytest.mark.parametrize("missing", ["indoor", "prices"])

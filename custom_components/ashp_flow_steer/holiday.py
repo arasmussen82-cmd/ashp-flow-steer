@@ -1,4 +1,4 @@
-"""PumpSteer holiday mode logic."""
+"""ASHP Flow Steer holiday mode logic."""
 
 import logging
 from datetime import datetime
@@ -19,13 +19,13 @@ CLEARED_YEAR = 1970
 def _get_entity_ids(hass: HomeAssistant, entry_id: str) -> tuple:
     registry = er.async_get(hass)
     boolean = registry.async_get_entity_id(
-        "switch", "pumpsteer", f"{entry_id}_holiday_mode"
+        "switch", "ashp_flow_steer", f"{entry_id}_holiday_mode"
     )
     start = registry.async_get_entity_id(
-        "datetime", "pumpsteer", f"{entry_id}_holiday_start"
+        "datetime", "ashp_flow_steer", f"{entry_id}_holiday_start"
     )
     end = registry.async_get_entity_id(
-        "datetime", "pumpsteer", f"{entry_id}_holiday_end"
+        "datetime", "ashp_flow_steer", f"{entry_id}_holiday_end"
     )
     return boolean, start, end
 
@@ -101,8 +101,8 @@ async def async_update_holiday(
             hass,
             entry,
             "🏖️ Holiday mode activated",
-            f"PumpSteer holiday mode is now active.\nHoliday ends: {end_dt.strftime('%d/%m/%Y %H:%M')}",
-            notification_id="pumpsteer_holiday",
+            f"ASHP Flow Steer holiday mode is now active.\nHoliday ends: {end_dt.strftime('%d/%m/%Y %H:%M')}",
+            notification_id="ashp_flow_steer_holiday",
         )
         return True
 
@@ -114,8 +114,8 @@ async def async_update_holiday(
             hass,
             entry,
             "🏠 Holiday mode ended",
-            "PumpSteer is back to normal operation.\nWelcome home!",
-            notification_id="pumpsteer_holiday",
+            "ASHP Flow Steer is back to normal operation.\nWelcome home!",
+            notification_id="ashp_flow_steer_holiday",
         )
         return False
 

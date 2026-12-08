@@ -1,4 +1,4 @@
-"""Estimated load-shifting value for PumpSteer.
+"""Estimated load-shifting value for ASHP Flow Steer.
 
 Purely observational: nothing in this module is read by the control loop.
 
@@ -17,7 +17,7 @@ values only the *shift* in time, never a reduction in total heat, which keeps
 the estimate conservative.
 
 It is an estimate, not a measurement: nobody can observe the same day without
-PumpSteer. kwh_per_c_hour is a user-tunable assumption about the house and the
+ASHP Flow Steer. kwh_per_c_hour is a user-tunable assumption about the house and the
 heat pump (electric kWh per °C of outdoor-signal offset per hour).
 """
 
@@ -39,7 +39,7 @@ MAX_KWH_PER_C_HOUR: float = 1.0
 
 def savings_signal(entry_id: str) -> str:
     """Dispatcher signal carrying SavingsSample objects for one entry."""
-    return f"pumpsteer_{entry_id}_savings_sample"
+    return f"ashp_flow_steer_{entry_id}_savings_sample"
 
 
 @dataclass(frozen=True)

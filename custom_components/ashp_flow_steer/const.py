@@ -1,6 +1,6 @@
-"""Constants for PumpSteer."""
+"""Constants for ASHP Flow Steer."""
 
-DOMAIN = "pumpsteer"
+DOMAIN = "ashp_flow_steer"
 OHMIGO_RELAY_ENTITY = "ohmigo_relay_entity"
 
 # Dashboard panel and savings estimate (optional, observational only).
@@ -18,7 +18,7 @@ NOTIFICATION_LEVELS = frozenset(
 )
 NOTIFICATION_COOLDOWN_CHOICES = (0, 30, 60, 120)
 
-# Output mode: what PumpSteer writes to the heat pump.
+# Output mode: what ASHP Flow Steer writes to the heat pump.
 OUTPUT_MODE_OPTION = "output_mode"
 OUTPUT_MODE_FAKE_OUTDOOR = "fake_outdoor"
 OUTPUT_MODE_FLOW = "flow_setpoint"

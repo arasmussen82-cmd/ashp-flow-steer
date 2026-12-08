@@ -19,7 +19,7 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
-DOMAIN = "pumpsteer"
+DOMAIN = "ashp_flow_steer"
 
 # Map from mode value → (title, message).
 # Notification fires when mode transitions *into* one of these values.
@@ -72,7 +72,7 @@ def _notification_cooldown_minutes(entry: ConfigEntry) -> int:
 
 
 def _get_main_sensor_entity_id(hass: HomeAssistant, entry: ConfigEntry) -> str | None:
-    """Resolve the entity_id of the main PumpSteer sensor for this config entry."""
+    """Resolve the entity_id of the main ASHP Flow Steer sensor for this config entry."""
     registry = er.async_get(hass)
     return registry.async_get_entity_id("sensor", DOMAIN, entry.entry_id)
 
@@ -102,9 +102,9 @@ def async_setup_notifications(hass: HomeAssistant, entry: ConfigEntry):
     main_entity_id = _get_main_sensor_entity_id(hass, entry)
     if not main_entity_id:
         # Entity not yet registered at setup time — fall back to slug-based ID.
-        main_entity_id = "sensor.pumpsteer"
+        main_entity_id = "sensor.ashp_flow_steer"
 
-    _LOGGER.debug("PumpSteer notifications watching: %s", main_entity_id)
+    _LOGGER.debug("ASHP Flow Steer notifications watching: %s", main_entity_id)
     last_sent_by_mode: dict[str, float] = {}
 
     @callback
@@ -126,7 +126,7 @@ def async_setup_notifications(hass: HomeAssistant, entry: ConfigEntry):
 
         if not _notifications_enabled(hass, entry):
             _LOGGER.debug(
-                "PumpSteer notifications disabled — skipping mode=%s", new_mode
+                "ASHP Flow Steer notifications disabled — skipping mode=%s", new_mode
             )
             return
 
@@ -135,7 +135,7 @@ def async_setup_notifications(hass: HomeAssistant, entry: ConfigEntry):
             level == NOTIFICATION_LEVEL_BRAKING_ONLY and new_mode != "braking"
         ):
             _LOGGER.debug(
-                "PumpSteer price notification filtered: mode=%s level=%s",
+                "ASHP Flow Steer price notification filtered: mode=%s level=%s",
                 new_mode,
                 level,
             )
@@ -153,7 +153,7 @@ def async_setup_notifications(hass: HomeAssistant, entry: ConfigEntry):
             and now - last_sent < cooldown_seconds
         ):
             _LOGGER.debug(
-                "PumpSteer notification in cooldown: mode=%s remaining=%.0fs",
+                "ASHP Flow Steer notification in cooldown: mode=%s remaining=%.0fs",
                 new_mode,
                 cooldown_seconds - (now - last_sent),
             )
@@ -162,7 +162,9 @@ def async_setup_notifications(hass: HomeAssistant, entry: ConfigEntry):
         title, message = _notification_content(new_mode, new_state)
         last_sent_by_mode[new_mode] = now
         hass.async_create_task(
-            async_send_notification(hass, entry, title, message, "pumpsteer_price")
+            async_send_notification(
+                hass, entry, title, message, "ashp_flow_steer_price"
+            )
         )
 
     unsub = async_track_state_change_event(hass, [main_entity_id], _on_state_change)
@@ -174,7 +176,7 @@ async def async_send_notification(
     entry: ConfigEntry,
     title: str,
     message: str,
-    notification_id: str = "pumpsteer",
+    notification_id: str = "ashp_flow_steer",
 ) -> None:
     """Send via notify_service (from options), or fall back to persistent_notification."""
     service = {**entry.data, **entry.options}.get("notify_service", "")
@@ -188,7 +190,7 @@ async def async_send_notification(
             return
         except Exception as err:
             _LOGGER.warning(
-                "PumpSteer notify failed (%s), using persistent_notification: %s",
+                "ASHP Flow Steer notify failed (%s), using persistent_notification: %s",
                 service,
                 err,
             )

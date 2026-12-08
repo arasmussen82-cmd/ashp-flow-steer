@@ -1,4 +1,4 @@
-"""PumpSteer output push logic for Ohmigo and Generic Output System."""
+"""ASHP Flow Steer output push logic for Ohmigo and Generic Output System."""
 
 from __future__ import annotations
 
@@ -251,7 +251,7 @@ async def async_push_ohmigo(
 
             logbook.async_log_entry(
                 hass,
-                name="PumpSteer",
+                name="ASHP Flow Steer",
                 message=f"Ohmigo push → {new_val} °C",
                 domain=DOMAIN,
                 entity_id=ohmigo_entity,

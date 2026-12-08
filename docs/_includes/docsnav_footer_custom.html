@@ -14,7 +14,7 @@
       btn.textContent = '🌙';
       txt.textContent = 'Dark mode';
     }
-    localStorage.setItem('pumpsteer-theme', theme);
+    localStorage.setItem('ashp-flow-steer-theme', theme);
   }
 
   function toggleDarkMode() {
@@ -24,7 +24,7 @@
 
   // Restore saved preference on page load
   (function() {
-    var saved = localStorage.getItem('pumpsteer-theme');
+    var saved = localStorage.getItem('ashp-flow-steer-theme');
     if (saved) {
       applyTheme(saved);
     }

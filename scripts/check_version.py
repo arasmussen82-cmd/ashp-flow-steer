@@ -1,4 +1,4 @@
-"""Check that PumpSteer versions and packaging metadata agree before a release."""
+"""Check that ASHP Flow Steer versions and packaging metadata agree before a release."""
 
 from __future__ import annotations
 
@@ -10,11 +10,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST_PATH = ROOT / "custom_components" / "pumpsteer" / "manifest.json"
-SETTINGS_PATH = ROOT / "custom_components" / "pumpsteer" / "settings.py"
+MANIFEST_PATH = ROOT / "custom_components" / "ashp_flow_steer" / "manifest.json"
+SETTINGS_PATH = ROOT / "custom_components" / "ashp_flow_steer" / "settings.py"
 CHANGELOG_PATH = ROOT / "docs" / "CHANGELOG.md"
 HACS_JSON_PATH = ROOT / "hacs.json"
-INTEGRATION_DIR = ROOT / "custom_components" / "pumpsteer"
+INTEGRATION_DIR = ROOT / "custom_components" / "ashp_flow_steer"
 
 # X.Y.Z with an optional pre-release suffix, e.g. 2.2.5 or 2.2.2-thermal.1
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?$")
@@ -47,12 +47,12 @@ def _settings_version(path: Path) -> str:
         if isinstance(node, ast.AnnAssign):
             if (
                 isinstance(node.target, ast.Name)
-                and node.target.id == "PUMPSTEER_VERSION"
+                and node.target.id == "ASHP_FLOW_STEER_VERSION"
             ):
                 value = node.value
         elif isinstance(node, ast.Assign):
             if any(
-                isinstance(target, ast.Name) and target.id == "PUMPSTEER_VERSION"
+                isinstance(target, ast.Name) and target.id == "ASHP_FLOW_STEER_VERSION"
                 for target in node.targets
             ):
                 value = node.value
@@ -64,9 +64,9 @@ def _settings_version(path: Path) -> str:
                 and value.value.strip()
             ):
                 return value.value
-            raise ValueError("PUMPSTEER_VERSION must be a non-empty string literal")
+            raise ValueError("ASHP_FLOW_STEER_VERSION must be a non-empty string literal")
 
-    raise ValueError("PUMPSTEER_VERSION not found in settings.py")
+    raise ValueError("ASHP_FLOW_STEER_VERSION not found in settings.py")
 
 
 def validate_versions(
@@ -209,10 +209,10 @@ def main() -> int:
     try:
         version = validate_repository(tag=args.tag)
     except (OSError, ValueError, SyntaxError) as err:
-        print(f"PumpSteer version validation failed: {err}", file=sys.stderr)
+        print(f"ASHP Flow Steer version validation failed: {err}", file=sys.stderr)
         return 1
 
-    print(f"PumpSteer version validation passed: {version}")
+    print(f"ASHP Flow Steer version validation passed: {version}")
     return 0
 
 

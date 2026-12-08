@@ -11,12 +11,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ha_test_stubs  # noqa: F401
 
-from custom_components.pumpsteer import sensor as sensor_module
-from custom_components.pumpsteer.electricity_price import (
+from custom_components.ashp_flow_steer import sensor as sensor_module
+from custom_components.ashp_flow_steer.electricity_price import (
     PRICE_EXPENSIVE,
     PRICE_NORMAL,
 )
-from custom_components.pumpsteer.sensor import MODE_BRAKE_HOLD, MODE_PI, PumpSteerSensor
+from custom_components.ashp_flow_steer.sensor import (
+    MODE_BRAKE_HOLD,
+    MODE_PI,
+    AshpFlowSteerSensor,
+)
 
 
 class _DummyState:
@@ -61,7 +65,7 @@ def _make_sensor(brake_hold_minutes=30.0, house_inertia=2.0, preheat=False):
             "brake_hold_minutes": brake_hold_minutes,
         },
     )
-    sensor = PumpSteerSensor(_DummyHass(), entry)
+    sensor = AshpFlowSteerSensor(_DummyHass(), entry)
     # These bridge fixtures start after an actual expensive braking phase.
     sensor._was_braking_last_cycle = True
     return sensor

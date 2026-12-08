@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.pumpsteer import flow_output, ohmigo
-from custom_components.pumpsteer.relay_guard import configured_relay_entity
-from custom_components.pumpsteer.sensor import MODE_SAFE, PumpSteerSensor
+from custom_components.ashp_flow_steer import flow_output, ohmigo
+from custom_components.ashp_flow_steer.relay_guard import configured_relay_entity
+from custom_components.ashp_flow_steer.sensor import MODE_SAFE, AshpFlowSteerSensor
 
 CURVE = "-15:40, 0:32, 15:24"
 
@@ -61,7 +61,7 @@ def env(monkeypatch):
         "homeassistant.helpers.template", fromlist=["Template"]
     )
     monkeypatch.setattr(template_module, "Template", _Template, raising=False)
-    return PumpSteerSensor(hass, entry), states, clock
+    return AshpFlowSteerSensor(hass, entry), states, clock
 
 
 @pytest.mark.parametrize(

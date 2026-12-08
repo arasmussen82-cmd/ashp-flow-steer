@@ -7,8 +7,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.pumpsteer import sensor as sensor_module
-from custom_components.pumpsteer.sensor import PumpSteerSensor
+from custom_components.ashp_flow_steer import sensor as sensor_module
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
 
 def _sensor(monkeypatch, holiday=False):
@@ -24,7 +24,7 @@ def _sensor(monkeypatch, holiday=False):
             state="on" if holiday else "off", attributes={}
         ),
     }
-    from custom_components.pumpsteer import holiday as holiday_module
+    from custom_components.ashp_flow_steer import holiday as holiday_module
 
     registry = SimpleNamespace(
         async_get_entity_id=lambda platform, domain, unique_id: (
@@ -46,7 +46,7 @@ def _sensor(monkeypatch, holiday=False):
             "preheat_boost_enabled": True,
         },
     )
-    sensor = PumpSteerSensor(
+    sensor = AshpFlowSteerSensor(
         SimpleNamespace(states=SimpleNamespace(get=states.get)), entry
     )
 

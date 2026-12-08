@@ -18,7 +18,7 @@ nav_order: 5
 
 ## Overview
 
-PumpSteer optimizes heat pump behavior by manipulating the perceived outdoor temperature
+ASHP Flow Steer optimizes heat pump behavior by manipulating the perceived outdoor temperature
 — a "fake outdoor temperature" sent to the heat pump controller. The heat pump's own
 heating curve does the rest.
 
@@ -95,14 +95,14 @@ Each signal influences the system once only:
 
 ## Ohmigo Relay Guard — Output-path Safety
 
-The optional **Ohmigo Relay Guard** is intentionally outside the PumpSteer control
+The optional **Ohmigo Relay Guard** is intentionally outside the ASHP Flow Steer control
 loop. It does not calculate temperature, classify price, alter PI state, or change
 thermal behavior.
 
 The responsibilities are separate:
 
 ```text
-PumpSteer control → calculates virtual outdoor temperature
+ASHP Flow Steer control → calculates virtual outdoor temperature
 Ohmigo Push       → decides whether setpoints are sent to Ohmigo
 Relay Guard       → keeps the configured Active signal path available
 ```
@@ -111,7 +111,7 @@ Relay recovery is eligible only when the guard is armed, Ohmigo Push explicitly
 reports On, and the configured relay explicitly reports Off. Unknown, unavailable or
 missing relay state fails closed and never causes a relay command.
 
-This separation is important in `safe_mode`: PumpSteer may still send the real outdoor
+This separation is important in `safe_mode`: ASHP Flow Steer may still send the real outdoor
 temperature through Ohmigo, so safe mode alone must not disable the physical Active
 signal path.
 
@@ -248,7 +248,7 @@ These two blocks are distinct and are often confused:
 - Falls back to the simpler `_forecast_is_cold()` heuristic only when ThermalOutlook is unavailable
 - Scales the base `PREHEAT_BOOST_C = 4 °C` by `preheat_strength`, the preheat ramp, and remaining thermal headroom
 - Allows limited thermal charging above target, but tapers the extra boost linearly to zero at the configured headroom ceiling
-- Requires `switch.pumpsteer_preheat_boost` to be on
+- Requires `switch.ashp_flow_steer_preheat_boost` to be on
 - Mode: `preheating`
 
 The preheat ramp uses elapsed time between control updates, capped at five minutes
@@ -269,7 +269,7 @@ Preheat headroom follows saving level:
 | 5 | 1.5 °C |
 
 Below target, the headroom factor is 1.0. Between target and the ceiling it decreases
-linearly. At `target + headroom`, extra preheat boost is zero and PumpSteer returns to
+linearly. At `target + headroom`, extra preheat boost is zero and ASHP Flow Steer returns to
 normal PI behavior.
 
 {: .important }
@@ -326,7 +326,7 @@ When required control input is missing or invalid:
 - Missing indoor/outdoor temperature enters safe mode
 - Missing or unusable price-list data also currently enters safe mode
 - If real outdoor temperature is available, it is passed through unchanged
-- If the outdoor sensor itself is unavailable, the PumpSteer sensor becomes unavailable
+- If the outdoor sensor itself is unavailable, the ASHP Flow Steer sensor becomes unavailable
 - Controller memory (PI integral, brake and preheat ramps) is held for up to 30 minutes
   since the last regular output, so a brief sensor dropout, a restart or the price-list
   rollover at midnight does not restart braking from zero. The PI clock restarts so the
@@ -339,7 +339,7 @@ When required control input is missing or invalid:
 
 ## Thermal Outlook (2.1.0+)
 
-`sensor.pumpsteer_thermal_outlook` exposes the result of `analyze_thermal_outlook()`,
+`sensor.ashp_flow_steer_thermal_outlook` exposes the result of `analyze_thermal_outlook()`,
 which analyzes the 24-hour weather forecast. Its `preheat_worthwhile` and
 `preheat_strength` values are also used by block 5b when ThermalOutlook is available.
 The simpler `_forecast_is_cold()` check remains only as a fallback when the richer

@@ -18,7 +18,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Predictions are only validated against sessions of at least 60 minutes with an actual drop of at least 0.1 °C (or a predicted drop of at least 0.3 °C). Shorter sessions still count as learning sessions but mostly measure sensor quantization.
 
 ### Added
-- `thermal_expected_drop_c_per_hour` (k × (indoor − outdoor) right now), `thermal_relative_prediction_error` and `thermal_validation_mean_drop_c` attributes on `sensor.pumpsteer`.
+- `thermal_expected_drop_c_per_hour` (k × (indoor − outdoor) right now), `thermal_relative_prediction_error` and `thermal_validation_mean_drop_c` attributes on `sensor.ashp_flow_steer`.
 
 ### Compatibility
 - Thermal Learning remains diagnostic only; PI, pricing and relay decisions are unchanged.
@@ -35,12 +35,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
   explanation, comfort history chart, settings with help texts, and a savings
   chart. Turning on holiday mode from the panel asks for confirmation and can
   schedule a start/end period.
-- `sensor.pumpsteer_estimated_savings` (**beta**): observational estimate of
+- `sensor.ashp_flow_steer_estimated_savings` (**beta**): observational estimate of
   the value of shifting heat between price periods (`savings_kwh_per_c_hour`
   option). Never affects control; carries `beta: true` and can be disabled
   like any entity.
 - `price_offset_c`, `price_reference` and `price_plan` attributes on
-  `sensor.pumpsteer` (`price_plan` is excluded from the recorder).
+  `sensor.ashp_flow_steer` (`price_plan` is excluded from the recorder).
 
 ### Changed
 - `manifest.json` now depends on `frontend`, `http`, `panel_custom` and
@@ -62,26 +62,26 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [2.2.8] — Fewer false preheats and inertia-aware short-dip bridge
 
 ### Changed
-- `sensor.pumpsteer_thermal_outlook` no longer reports `preheat` through most of the heating season. `preheat_worthwhile` now also requires the forecast to drop at least 2 °C below the current temperature within 12 hours; steady cold alone gives `idle`. `preheat_strength` scales with the size of that drop (full strength at 6 °C) instead of the distance to the summer threshold, which saturated at 1.0 on every winter night.
-- New attribute `expected_drop_c` on `sensor.pumpsteer_thermal_outlook`.
+- `sensor.ashp_flow_steer_thermal_outlook` no longer reports `preheat` through most of the heating season. `preheat_worthwhile` now also requires the forecast to drop at least 2 °C below the current temperature within 12 hours; steady cold alone gives `idle`. `preheat_strength` scales with the size of that drop (full strength at 6 °C) instead of the distance to the summer threshold, which saturated at 1.0 on every winter night.
+- New attribute `expected_drop_c` on `sensor.ashp_flow_steer_thermal_outlook`.
 - The short-dip bridge window now scales with Brake Ramp Time (house inertia): `max(BRAKE_HOLD_MINUTES, ramp_in + ramp_out)`. Heavy houses no longer drop the brake (or let preheat take over) during a cheap gap shorter than one full ramp-out + ramp-in. No change at the default value 2.0 (window stays 30 min). The `bridge_limit_minutes` attribute shows the effective window.
 
 ### Compatibility
-- Affects preheat-boost (block 5b) only when `switch.pumpsteer_preheat_boost` is on: boost now fires only before expensive periods with a coming temperature drop. This part does not change braking or pre-brake.
-- Bridge window: no change at Brake Ramp Time ≤ 2.5. Higher values hold the brake across longer cheap gaps (e.g. 54 min at 6.0). No configuration or entity changes. Restart Home Assistant after updating, as for any PumpSteer update.
+- Affects preheat-boost (block 5b) only when `switch.ashp_flow_steer_preheat_boost` is on: boost now fires only before expensive periods with a coming temperature drop. This part does not change braking or pre-brake.
+- Bridge window: no change at Brake Ramp Time ≤ 2.5. Higher values hold the brake across longer cheap gaps (e.g. 54 min at 6.0). No configuration or entity changes. Restart Home Assistant after updating, as for any ASHP Flow Steer update.
 
 ---
 
 ## [2.2.7] — Change-only temperature sensors no longer stuck in safe mode
 
 ### Fixed
-- Safe mode with "Missing sensors" although both temperature sensors had valid values ([#290](https://github.com/JohanAlvedal/PumpSteer/issues/290)). Since 2.2.4 (#279) a temperature was only accepted if it was reported after PumpSteer started. Sensors that only report when the value changes (many BLE and some Zigbee thermometers) could keep PumpSteer in safe mode for hours after every restart or reload.
+- Safe mode with "Missing sensors" although both temperature sensors had valid values ([#290](https://github.com/JohanAlvedal/PumpSteer/issues/290)). Since 2.2.4 (#279) a temperature was only accepted if it was reported after ASHP Flow Steer started. Sensors that only report when the value changes (many BLE and some Zigbee thermometers) could keep ASHP Flow Steer in safe mode for hours after every restart or reload.
   - Reloading the integration while Home Assistant is running now uses the current sensor values directly.
   - After a Home Assistant restart, the requirement for a new report is released after 5 minutes (`STARTUP_REPORT_GRACE_MINUTES`). Sensors that report earlier are accepted immediately, as before.
   - Values marked `restored`, invalid values and reports dated in the future (clock moved backwards) are still rejected.
 
 ### Compatibility
-- No configuration or entity changes. Restart Home Assistant after updating, as for any PumpSteer update. If you patched `sensor.py` locally for this problem, the update replaces that patch.
+- No configuration or entity changes. Restart Home Assistant after updating, as for any ASHP Flow Steer update. If you patched `sensor.py` locally for this problem, the update replaces that patch.
 
 ---
 
@@ -95,7 +95,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Release validation now also checks the changelog, the version format and `hacs.json`, and a release that fails validation is reverted to draft automatically.
 
 ### Compatibility
-- No control-logic, configuration or entity changes. Restart Home Assistant after updating, as for any PumpSteer update.
+- No control-logic, configuration or entity changes. Restart Home Assistant after updating, as for any ASHP Flow Steer update.
 
 ---
 
@@ -111,7 +111,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Just after midnight, if the price sensor has not rolled over yet but its timestamped "tomorrow" list already covers today, those slots are used instead of entering safe mode.
 
 ### Added / improved
-- Expose the qualified indoor and outdoor control inputs as read-only temperature sensors on the PumpSteer device, with English and Swedish translations. The main sensor is labelled Control temperature; its unique ID and entity ID are unchanged.
+- Expose the qualified indoor and outdoor control inputs as read-only temperature sensors on the ASHP Flow Steer device, with English and Swedish translations. The main sensor is labelled Control temperature; its unique ID and entity ID are unchanged.
 
 ### Compatibility
 - Thermal Learning remains diagnostic only; PI, pricing and relay decisions are unchanged.
@@ -142,7 +142,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [2.2.3] — Controller reliability and notification settings
 
 ### Added / improved
-- Include the actual current-slot electricity price in preheating notifications too, using the same PumpSteer state snapshot introduced in 2.2.2.
+- Include the actual current-slot electricity price in preheating notifications too, using the same ASHP Flow Steer state snapshot introduced in 2.2.2.
 - Correct the preheating message so it does not claim the current price is always cheap.
 - Add opt-in price-notification levels (all, braking only, none) and independent per-mode repeat cooldowns (0, 30, 60 or 120 minutes). The existing Notifications switch remains the master control.
 - Keep legacy defaults (all alerts, no cooldown), leave heat control and Relay Guard untouched, and keep holiday notifications separate.
@@ -152,8 +152,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [2.2.2] — Price-aware braking notifications
 
 ### Added
-- Braking notifications include the exact current-slot electricity price from the same parsed price snapshot and slot index used by PumpSteer's control decision.
-- The main PumpSteer sensor exposes `current_price` and `current_price_unit` for diagnostics.
+- Braking notifications include the exact current-slot electricity price from the same parsed price snapshot and slot index used by ASHP Flow Steer's control decision.
+- The main ASHP Flow Steer sensor exposes `current_price` and `current_price_unit` for diagnostics.
 
 ### Safety / compatibility
 - Missing, invalid or non-finite price values keep the existing braking notification unchanged.
@@ -186,7 +186,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added / changed
 - Pre-brake respects the same comfort floor as active price braking.
-- PumpSteer does not start pre-brake below the comfort floor and releases an existing pre-brake ramp when the floor is crossed.
+- ASHP Flow Steer does not start pre-brake below the comfort floor and releases an existing pre-brake ramp when the floor is crossed.
 - Short price dips are bridged only when the next expensive period starts within the configured `brake_hold_minutes` window.
 - Weather forecast no longer decides short-dip bridging; bridging is a price-gap decision.
 - The brake factor is held constant during a bridged dip instead of continuing to ramp upward.
@@ -210,7 +210,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 - Ohmigo now receives a keepalive resend when the configured push interval is due even if the requested setpoint remains within the 0.2 °C hysteresis.
-- Prevents the Ohmigo watchdog from entering Bypass while PumpSteer's normal output path is healthy and Ohmigo Push is enabled.
+- Prevents the Ohmigo watchdog from entering Bypass while ASHP Flow Steer's normal output path is healthy and Ohmigo Push is enabled.
 - Keepalive resends are DEBUG-only and do not create extra Logbook entries.
 - Fixed Home Assistant translation parsing errors caused by literal Jinja braces in Generic Output help text.
 
@@ -229,7 +229,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Improved CI validation with HACS, HASSFest, Ruff and Pytest.
 
 ### Improved
-- Improved PumpSteer logging and telemetry.
+- Improved ASHP Flow Steer logging and telemetry.
 - Improved notification handling.
 - Improved Ohmigo push handling.
 - Expanded documentation, installation guide, dashboard examples, tuning and troubleshooting.
@@ -237,7 +237,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 - Experimental generic Modbus output support.
-- PumpSteer can now push fake outdoor temperature directly via Home Assistant services.
+- ASHP Flow Steer can now push fake outdoor temperature directly via Home Assistant services.
 - Adds groundwork for native non-Ohmigo output targets.
 - Initial testing performed with Thermia Genesis / Calibra heat pumps.
 
@@ -245,20 +245,20 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## Beta feature: Thermia Genesis / Modbus output
 
-PumpSteer 2.1.1 introduces experimental support for direct Modbus-based fake outdoor temperature control.
+ASHP Flow Steer 2.1.1 introduces experimental support for direct Modbus-based fake outdoor temperature control.
 
-This allows compatible heat pumps to receive PumpSteer's calculated fake outdoor temperature without requiring Ohmigo hardware.
+This allows compatible heat pumps to receive ASHP Flow Steer's calculated fake outdoor temperature without requiring Ohmigo hardware.
 
 ---
 
 ## [2.1.0] — Observability & Architecture
 
 ### Added
-- **`sensor.pumpsteer_thermal_outlook`** — new sensor exposing PumpSteer's internal
+- **`sensor.ashp_flow_steer_thermal_outlook`** — new sensor exposing ASHP Flow Steer's internal
   forecast analysis: preheat worthwhile, preheat strength, warming/cooling trends,
   night min / day max temperature, precool risk, and effective wind-chill temperature.
   Primarily diagnostic in 2.1.0 — does not yet replace core preheat logic.
-- **`switch.pumpsteer_preheat_boost`** — preheat boost is now a proper dashboard switch.
+- **`switch.ashp_flow_steer_preheat_boost`** — preheat boost is now a proper dashboard switch.
   Previously only configurable via the options flow. Existing state is preserved across
   upgrades via RestoreEntity.
 - **`ThermalModel`** in `thermal_model.py` — passively collects indoor cooling rate

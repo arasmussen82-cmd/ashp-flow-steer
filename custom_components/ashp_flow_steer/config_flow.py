@@ -6,14 +6,14 @@ from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import callback
 from homeassistant.helpers.selector import selector
 
-from .options_flow import PumpSteerOptionsFlowHandler
+from .options_flow import AshpFlowSteerOptionsFlowHandler
 
 _LOGGER = logging.getLogger(__name__)
-DOMAIN = "pumpsteer"
+DOMAIN = "ashp_flow_steer"
 
 
-class PumpSteerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for PumpSteer."""
+class AshpFlowSteerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    """Handle a config flow for ASHP Flow Steer."""
 
     VERSION = 1
 
@@ -26,7 +26,7 @@ class PumpSteerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors = self._validate_entities(user_input)
 
             if not errors:
-                return self.async_create_entry(title="PumpSteer", data=combined)
+                return self.async_create_entry(title="ASHP Flow Steer", data=combined)
 
         return self.async_show_form(
             step_id="user",
@@ -98,4 +98,4 @@ class PumpSteerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry):
         """Return the options flow handler."""
-        return PumpSteerOptionsFlowHandler()
+        return AshpFlowSteerOptionsFlowHandler()

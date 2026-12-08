@@ -2,8 +2,8 @@ import builtins
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from custom_components.pumpsteer.settings import PUMPSTEER_VERSION
-from custom_components.pumpsteer.utils import (
+from custom_components.ashp_flow_steer.settings import ASHP_FLOW_STEER_VERSION
+from custom_components.ashp_flow_steer.utils import (
     compute_price_slot_index,
     detect_price_interval_minutes,
     get_price_window_for_hours,
@@ -12,7 +12,7 @@ from custom_components.pumpsteer.utils import (
 
 
 def test_get_version_reads_manifest():
-    assert get_version() == PUMPSTEER_VERSION
+    assert get_version() == ASHP_FLOW_STEER_VERSION
 
 
 def test_get_version_missing_manifest(monkeypatch):

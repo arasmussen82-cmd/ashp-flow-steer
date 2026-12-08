@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from test_temperature_input_safety import control, setup_sensor  # noqa: F401
 
-from custom_components.pumpsteer import ohmigo, relay_guard
+from custom_components.ashp_flow_steer import ohmigo, relay_guard
 
 
 class Receiver:
@@ -71,7 +71,7 @@ def rig(request, monkeypatch):
     monkeypatch.setattr(ohmigo.er, "async_get", lambda hass: registry)
     manager = relay_guard.OhmigoRelayGuard(sensor.hass, entry, "switch.relay")
     manager._started = True
-    sensor.hass.data = {"pumpsteer": {entry.entry_id: {"relay_guard": manager}}}
+    sensor.hass.data = {"ashp_flow_steer": {entry.entry_id: {"relay_guard": manager}}}
     sensor.hass.async_create_task = asyncio.create_task
     receiver = Receiver(clock)
 

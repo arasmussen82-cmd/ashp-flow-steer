@@ -11,7 +11,7 @@ from test_price_slot_integrity import _prices
 from test_price_slot_integrity import _sensor as _price_sensor
 from test_temperature_input_safety import control, setup_sensor  # noqa: F401
 
-from custom_components.pumpsteer.settings import PID_KI
+from custom_components.ashp_flow_steer.settings import PID_KI
 
 STOCKHOLM = ZoneInfo("Europe/Stockholm")
 BASE = datetime(2026, 10, 11, 7, tzinfo=timezone.utc)

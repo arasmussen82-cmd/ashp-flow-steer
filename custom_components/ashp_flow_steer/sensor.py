@@ -79,7 +79,7 @@ from .utils import (
 
 _LOGGER = logging.getLogger(__name__)
 
-DOMAIN = "pumpsteer"
+DOMAIN = "ashp_flow_steer"
 SW_VERSION = get_version()
 
 # Operating modes.
@@ -118,9 +118,9 @@ _BRAKE_RAMP_MAX_DT_SECONDS: float = 60.0
 _PREHEAT_RAMP_MAX_DT_SECONDS: float = 300.0
 
 
-class PumpSteerSensor(RestoreEntity):
+class AshpFlowSteerSensor(RestoreEntity):
     """
-    PumpSteer heat pump controller.
+    ASHP Flow Steer heat pump controller.
 
     State machine:
         safe_mode    -> required temperature/price input missing or invalid
@@ -217,7 +217,7 @@ class PumpSteerSensor(RestoreEntity):
         self._attr_unique_id = config_entry.entry_id
         # Keep the legacy default ID used by notifications before registration.
         # HA still resolves existing (including user-renamed) entities by unique_id.
-        self.entity_id = "sensor.pumpsteer"
+        self.entity_id = "sensor.ashp_flow_steer"
         self._forecast_available_last: Optional[bool] = None
         self._safe_mode_warned: bool = False
         self._helper_fallback_issues: Dict[str, Optional[str]] = {
@@ -232,8 +232,8 @@ class PumpSteerSensor(RestoreEntity):
         self._attr_state_class = "measurement"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, config_entry.entry_id)},
-            name="PumpSteer",
-            manufacturer="PumpSteer",
+            name="ASHP Flow Steer",
+            manufacturer="ASHP Flow Steer",
             model="Heat Pump Controller",
             sw_version=SW_VERSION,
         )
@@ -318,7 +318,7 @@ class PumpSteerSensor(RestoreEntity):
     async def async_added_to_hass(self) -> None:
         # On reload while HA is running, source entities are live: their current
         # (non-restored) value is valid even if it has not changed since. A
-        # change-only sensor must not hold PumpSteer in safe mode (#290).
+        # change-only sensor must not hold ASHP Flow Steer in safe mode (#290).
         self._temperature_reported_after = (
             None if self.hass.is_running else dt_util.now()
         )
@@ -373,13 +373,13 @@ class PumpSteerSensor(RestoreEntity):
             except (ValueError, TypeError):
                 self._last_control_t = None
             # Older stored data has no control timestamp; the brake clock is the
-            # closest record of when PumpSteer last produced regular output.
+            # closest record of when ASHP Flow Steer last produced regular output.
             if self._last_control_t is None:
                 self._last_control_t = self._brake_last_t
             # Restored memory is only reused if the outage proves to be short.
             self._controller_held = True
         _LOGGER.debug(
-            "PumpSteer restored brake state: ramp=%.3f last_t=%s last_exp=%s",
+            "ASHP Flow Steer restored brake state: ramp=%.3f last_t=%s last_exp=%s",
             self._brake_ramp,
             self._brake_last_t,
             self._brake_last_expensive_t,
@@ -483,7 +483,7 @@ class PumpSteerSensor(RestoreEntity):
             return cutoff
         self._temperature_reported_after = None
         _LOGGER.info(
-            "PumpSteer: startup report window (%d min) elapsed; "
+            "ASHP Flow Steer: startup report window (%d min) elapsed; "
             "using current non-restored temperature values",
             STARTUP_REPORT_GRACE_MINUTES,
         )
@@ -500,7 +500,7 @@ class PumpSteerSensor(RestoreEntity):
         return safe_float(get_state(self.hass, entity_id)) if entity_id else default
 
     def _number_entity_id(self, key: str) -> Optional[str]:
-        """Look up entity_id for a PumpSteer NumberEntity by its unique_id."""
+        """Look up entity_id for a ASHP Flow Steer NumberEntity by its unique_id."""
         from homeassistant.helpers import entity_registry as er
 
         registry = er.async_get(self.hass)
@@ -554,7 +554,7 @@ class PumpSteerSensor(RestoreEntity):
         previous = self._helper_fallback_issues.get(helper_key)
         if previous is not None:
             _LOGGER.info(
-                "PumpSteer helper '%s' recovered and now uses %s",
+                "ASHP Flow Steer helper '%s' recovered and now uses %s",
                 helper_key,
                 entity_id or "configured option value",
             )
@@ -577,7 +577,7 @@ class PumpSteerSensor(RestoreEntity):
                 helper_key,
                 "invalid_option",
                 (
-                    f"PumpSteer helper '{helper_key}' has invalid configured value "
+                    f"ASHP Flow Steer helper '{helper_key}' has invalid configured value "
                     f"'{cfg_raw}', falling back to default {default}"
                 ),
             )
@@ -589,7 +589,7 @@ class PumpSteerSensor(RestoreEntity):
                 helper_key,
                 "missing_entity",
                 (
-                    f"PumpSteer helper '{helper_key}' has no number entity "
+                    f"ASHP Flow Steer helper '{helper_key}' has no number entity "
                     f"(entry_id={self._config_entry.entry_id}), falling back to default "
                     f"{default}"
                 ),
@@ -602,7 +602,7 @@ class PumpSteerSensor(RestoreEntity):
                 helper_key,
                 "entity_not_found",
                 (
-                    f"PumpSteer helper '{helper_key}' entity '{entity_id}' not found, "
+                    f"ASHP Flow Steer helper '{helper_key}' entity '{entity_id}' not found, "
                     f"falling back to default {default}"
                 ),
             )
@@ -614,7 +614,7 @@ class PumpSteerSensor(RestoreEntity):
                 helper_key,
                 "temporarily_unavailable",
                 (
-                    f"PumpSteer helper '{helper_key}' entity '{entity_id}' is "
+                    f"ASHP Flow Steer helper '{helper_key}' entity '{entity_id}' is "
                     f"temporarily unavailable (state={state_raw}), falling back to "
                     f"default {default}"
                 ),
@@ -627,7 +627,7 @@ class PumpSteerSensor(RestoreEntity):
                 helper_key,
                 "invalid_state",
                 (
-                    f"PumpSteer helper '{helper_key}' entity '{entity_id}' has invalid "
+                    f"ASHP Flow Steer helper '{helper_key}' entity '{entity_id}' has invalid "
                     f"state '{state_raw}', falling back to default {default}"
                 ),
             )
@@ -648,7 +648,7 @@ class PumpSteerSensor(RestoreEntity):
         """Log price data recovery once when an issue clears."""
         if self._price_issue is not None:
             _LOGGER.info(
-                "PumpSteer price data recovered for today='%s', tomorrow='%s'",
+                "ASHP Flow Steer price data recovered for today='%s', tomorrow='%s'",
                 today_entity_id,
                 tomorrow_entity_id,
             )
@@ -737,7 +737,7 @@ class PumpSteerSensor(RestoreEntity):
         if not weather_entity or not price_entity:
             if self._forecast_available_last is not False:
                 _LOGGER.debug(
-                    "PumpSteer forecast unavailable: %s",
+                    "ASHP Flow Steer forecast unavailable: %s",
                     (
                         "weather_entity not configured"
                         if not weather_entity
@@ -758,7 +758,7 @@ class PumpSteerSensor(RestoreEntity):
             )
         except Exception as err:
             if self._forecast_available_last is not False:
-                _LOGGER.debug("PumpSteer forecast build failed: %s", err)
+                _LOGGER.debug("ASHP Flow Steer forecast build failed: %s", err)
                 self._forecast_available_last = False
             return None
 
@@ -768,13 +768,13 @@ class PumpSteerSensor(RestoreEntity):
         if available_now != self._forecast_available_last:
             if available_now:
                 _LOGGER.debug(
-                    "PumpSteer forecast available (weather=%s, %d points)",
+                    "ASHP Flow Steer forecast available (weather=%s, %d points)",
                     weather_entity,
                     len(temps),
                 )
             else:
                 _LOGGER.debug(
-                    "PumpSteer forecast returned no usable temperatures "
+                    "ASHP Flow Steer forecast returned no usable temperatures "
                     "(weather=%s, price=%s)",
                     weather_entity,
                     price_entity,
@@ -950,13 +950,13 @@ class PumpSteerSensor(RestoreEntity):
         self._thermal_learning_reason = "safe_mode"
         if not self._safe_mode_warned:
             _LOGGER.warning(
-                "PumpSteer entered SAFE MODE: %s — optimization paused",
+                "ASHP Flow Steer entered SAFE MODE: %s — optimization paused",
                 reason,
             )
             self._safe_mode_warned = True
             log_event("SAFE_MODE_ENTER", reason=reason)
         else:
-            _LOGGER.debug("PumpSteer safe mode still active: %s", reason)
+            _LOGGER.debug("ASHP Flow Steer safe mode still active: %s", reason)
 
         if self._controller_state_expired(now):
             self._reset_controller_state(now)
@@ -1224,7 +1224,7 @@ class PumpSteerSensor(RestoreEntity):
                     self._thermal_model.cancel_validation_session()
                     self._thermal_learning_active = False
                     self._thermal_learning_reason = "update_error"
-                    _LOGGER.exception("PumpSteer update failed: %s", err)
+                    _LOGGER.exception("ASHP Flow Steer update failed: %s", err)
                     self._last_pi_result = None
                     self._state = None
                     self._attributes = {
@@ -1978,7 +1978,7 @@ class PumpSteerSensor(RestoreEntity):
         if not today_entity_id:
             self._set_price_issue(
                 "missing_today_entity",
-                "PumpSteer price fetch failed: electricity_price_entity is not configured",
+                "ASHP Flow Steer price fetch failed: electricity_price_entity is not configured",
             )
             return [], [], 60, 0
 
@@ -2023,7 +2023,7 @@ class PumpSteerSensor(RestoreEntity):
                 self._set_price_issue(
                     "missing_price_attributes",
                     (
-                        "PumpSteer price fetch failed: no price list attributes found "
+                        "ASHP Flow Steer price fetch failed: no price list attributes found "
                         f"(today='{today_entity_id}', tomorrow='{tomorrow_entity_id}', "
                         "checked today/raw_today/tomorrow/raw_tomorrow)"
                     ),
@@ -2043,7 +2043,7 @@ class PumpSteerSensor(RestoreEntity):
                 self._set_price_issue(
                     "unsupported_price_format",
                     (
-                        "PumpSteer price fetch failed: unsupported price sensor format "
+                        "ASHP Flow Steer price fetch failed: unsupported price sensor format "
                         f"(today='{today_entity_id}', tomorrow='{tomorrow_entity_id}', "
                         f"details={unsupported_types or ['no list entries']})"
                     ),
@@ -2082,7 +2082,7 @@ class PumpSteerSensor(RestoreEntity):
             self._set_price_issue(
                 "invalid_today_prices",
                 (
-                    "PumpSteer price parsing failed: today's price list has missing, "
+                    "ASHP Flow Steer price parsing failed: today's price list has missing, "
                     f"invalid or misaligned slots (today='{today_entity_id}'); "
                     "cannot safely map prices to time slots"
                 ),
@@ -2098,7 +2098,7 @@ class PumpSteerSensor(RestoreEntity):
             self._set_price_issue(
                 "invalid_tomorrow_prices",
                 (
-                    "PumpSteer ignoring tomorrow's price list because it has missing, "
+                    "ASHP Flow Steer ignoring tomorrow's price list because it has missing, "
                     f"invalid or misaligned slots (tomorrow='{tomorrow_entity_id}'); "
                     "using today's prices only"
                 ),
@@ -2266,7 +2266,7 @@ class PumpSteerSensor(RestoreEntity):
         """Parse a day atomically so invalid slots cannot shift later prices."""
         prices: List[float] = []
         for item in items:
-            value = PumpSteerSensor._extract_price(item)
+            value = AshpFlowSteerSensor._extract_price(item)
             if value is None or not math.isfinite(value):
                 return None
             prices.append(value)
@@ -2281,7 +2281,7 @@ class PumpSteerSensor(RestoreEntity):
         if isinstance(item, dict):
             for key in ("value", "price"):
                 if key in item:
-                    return PumpSteerSensor._extract_price(item[key])
+                    return AshpFlowSteerSensor._extract_price(item[key])
             return None
 
         if isinstance(item, (float, int)):
@@ -2317,7 +2317,7 @@ class PumpSteerSensor(RestoreEntity):
 
         if self._safe_mode_warned and mode != MODE_SAFE:
             _LOGGER.info(
-                "PumpSteer exited SAFE MODE and returned to normal control (mode=%s)",
+                "ASHP Flow Steer exited SAFE MODE and returned to normal control (mode=%s)",
                 mode,
             )
             log_event("SAFE_MODE_EXIT", new_mode=mode)
@@ -2376,7 +2376,7 @@ class PumpSteerSensor(RestoreEntity):
         )
 
 
-class PumpSteerInputTemperatureSensor(SensorEntity):
+class AshpFlowSteerInputTemperatureSensor(SensorEntity):
     """Expose one qualified control input without reading its source again."""
 
     _attr_has_entity_name = True
@@ -2386,7 +2386,7 @@ class PumpSteerInputTemperatureSensor(SensorEntity):
     _attr_state_class = "measurement"
     _attr_native_value = None
 
-    def __init__(self, controller: PumpSteerSensor, key: str) -> None:
+    def __init__(self, controller: AshpFlowSteerSensor, key: str) -> None:
         self._controller = controller
         self._key = key
         self._attr_translation_key = key
@@ -2417,7 +2417,7 @@ class PumpSteerInputTemperatureSensor(SensorEntity):
             self.async_write_ha_state()
 
 
-class PumpSteerFlowSetpointSensor(SensorEntity):
+class AshpFlowSteerFlowSetpointSensor(SensorEntity):
     """The flow temperature setpoint computed by the controller."""
 
     _attr_has_entity_name = True
@@ -2428,7 +2428,7 @@ class PumpSteerFlowSetpointSensor(SensorEntity):
     _attr_state_class = "measurement"
     _attr_native_value = None
 
-    def __init__(self, controller: PumpSteerSensor) -> None:
+    def __init__(self, controller: AshpFlowSteerSensor) -> None:
         self._controller = controller
         self._attr_unique_id = f"{controller.unique_id}_flow_setpoint"
         self._attr_device_info = controller._attr_device_info
@@ -2471,8 +2471,8 @@ class ThermalOutlookSensor(SensorEntity):
         self._attr_unique_id = f"{config_entry.entry_id}_thermal_outlook"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, config_entry.entry_id)},
-            name="PumpSteer",
-            manufacturer="PumpSteer",
+            name="ASHP Flow Steer",
+            manufacturer="ASHP Flow Steer",
             model="Heat Pump Controller",
             sw_version=SW_VERSION,
         )
@@ -2557,22 +2557,22 @@ async def async_setup_entry(
     from .pump_log import setup_pump_log
 
     await hass.async_add_executor_job(setup_pump_log)
-    from .savings_sensor import PumpSteerSavingsSensor
+    from .savings_sensor import AshpFlowSteerSavingsSensor
 
-    sensor = PumpSteerSensor(hass, config_entry)
+    sensor = AshpFlowSteerSensor(hass, config_entry)
     outlook_sensor = ThermalOutlookSensor(hass, config_entry)
     flow_entities = (
-        [PumpSteerFlowSetpointSensor(sensor)] if is_flow_mode(sensor._cfg()) else []
+        [AshpFlowSteerFlowSetpointSensor(sensor)] if is_flow_mode(sensor._cfg()) else []
     )
     async_add_entities(
         [
             sensor,
             *flow_entities,
             outlook_sensor,
-            PumpSteerInputTemperatureSensor(sensor, "indoor_temperature"),
-            PumpSteerInputTemperatureSensor(sensor, "outdoor_temperature"),
+            AshpFlowSteerInputTemperatureSensor(sensor, "indoor_temperature"),
+            AshpFlowSteerInputTemperatureSensor(sensor, "outdoor_temperature"),
             # Created before the first control cycle can emit a sample.
-            PumpSteerSavingsSensor(
+            AshpFlowSteerSavingsSensor(
                 hass, config_entry.entry_id, sensor._attr_device_info
             ),
         ],

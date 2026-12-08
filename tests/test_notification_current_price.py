@@ -11,12 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ha_test_stubs  # noqa: F401
 
-from custom_components.pumpsteer import sensor as sensor_module
-from custom_components.pumpsteer.notify import (
+from custom_components.ashp_flow_steer import sensor as sensor_module
+from custom_components.ashp_flow_steer.notify import (
     MODE_NOTIFICATIONS,
     _notification_content,
 )
-from custom_components.pumpsteer.sensor import PumpSteerSensor
+from custom_components.ashp_flow_steer.sensor import AshpFlowSteerSensor
 
 
 class _DummyState:
@@ -61,7 +61,7 @@ def _make_sensor():
             "price_tomorrow_entity": "sensor.price_tomorrow",
         },
     )
-    return PumpSteerSensor(_DummyHass(), entry)
+    return AshpFlowSteerSensor(_DummyHass(), entry)
 
 
 def test_current_price_comes_from_same_snapshot_and_slot(monkeypatch):
