@@ -28,8 +28,9 @@ from .electricity_price import (
     classify_price_list,
     filter_short_peaks,
 )
+from .flow_output import async_push_flow, flow_setpoint, is_flow_mode
 from .holiday import async_update_holiday
-from .ohmigo import async_push_ohmigo
+from .ohmigo import async_push_flow_generic_output, async_push_ohmigo
 from .pump_log import log_event, log_mode_change
 from .savings import (
     DEFAULT_KWH_PER_C_HOUR,
@@ -149,6 +150,9 @@ class PumpSteerSensor(RestoreEntity):
             f"{DOMAIN}_{config_entry.entry_id}_input_temperatures"
         )
         self._ohmigo_last_push = None
+        self._flow_last_push = None
+        # Computed this run only; None in fake outdoor mode.
+        self._flow_setpoint: Optional[float] = None
         self._temperature_reported_after: Optional[datetime] = None
         self._remove_start_listener = None
         self._temperature_unloaded = False
@@ -975,6 +979,7 @@ class PumpSteerSensor(RestoreEntity):
                 "last_updated": now.isoformat(),
                 "outdoor_temperature": outdoor,
                 "controller_state": controller_state,
+                **self._flow_attrs(outdoor, outdoor, self._cfg()),
             }
             await self._push_validated_temperature(
                 outdoor, self._cfg(), {"real_outdoor_entity": outdoor}
@@ -1028,6 +1033,7 @@ class PumpSteerSensor(RestoreEntity):
 
     async def _temperature_interrupted(self, cfg) -> None:
         self._input_temperatures = {}
+        self._flow_setpoint = None
         # Options invalidation is retried; it must not reset PI/ramp history.
         if self._cfg() != cfg:
             return
@@ -1037,8 +1043,24 @@ class PumpSteerSensor(RestoreEntity):
         )
         self._attributes["temperature_input_status"] = "interrupted"
 
+    def _flow_attrs(
+        self, control_temp: float, outdoor: Optional[float], cfg: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Translate the control temperature to a flow setpoint (flow mode only)."""
+        if not is_flow_mode(cfg):
+            return {}
+        setpoint = flow_setpoint(control_temp, cfg)
+        base = None if outdoor is None else flow_setpoint(outdoor, cfg)
+        self._flow_setpoint = None if setpoint is None else round(setpoint, 1)
+        return {
+            "flow_setpoint": self._flow_setpoint,
+            "flow_setpoint_curve": None if base is None else round(base, 1),
+        }
+
     async def _push_validated_temperature(self, fake_temp, cfg, expected) -> None:
-        if not cfg.get("ohmigo_entity") and not cfg.get("modbus_service"):
+        flow_mode = is_flow_mode(cfg)
+        target_key = "flow_setpoint_entity" if flow_mode else "ohmigo_entity"
+        if not cfg.get(target_key) and not cfg.get("modbus_service"):
             return
         interrupted = False
 
@@ -1049,7 +1071,25 @@ class PumpSteerSensor(RestoreEntity):
             )
             return not interrupted
 
-        if check():
+        if flow_mode:
+            # The fake outdoor value must never reach the heat pump in this mode.
+            setpoint = flow_setpoint(fake_temp, cfg)
+            if setpoint is None:
+                _LOGGER.warning("Flow setpoint mode: invalid heating curve or limits")
+                return
+            if check():
+                await async_push_flow_generic_output(
+                    self.hass, self._config_entry, setpoint, check
+                )
+            if check():
+                self._flow_last_push = await async_push_flow(
+                    self.hass,
+                    self._config_entry,
+                    setpoint,
+                    self._flow_last_push,
+                    temperature_check=check,
+                )
+        elif check():
             self._ohmigo_last_push = await async_push_ohmigo(
                 self.hass,
                 self._config_entry,
@@ -1169,6 +1209,7 @@ class PumpSteerSensor(RestoreEntity):
             while True:
                 self._options_update_pending = False
                 self._input_temperatures = {}
+                self._flow_setpoint = None
                 try:
                     if self._temperature_unloaded or not getattr(
                         self.hass, "is_running", True
@@ -2304,6 +2345,9 @@ class PumpSteerSensor(RestoreEntity):
             "status": "ok",
             "last_updated": now.isoformat(),
             **extra,
+            **self._flow_attrs(
+                fake_temp, extra.get("outdoor_temperature"), self._cfg()
+            ),
             "price_reference": (
                 round(self._price_reference, 4)
                 if self._price_reference is not None
@@ -2368,6 +2412,46 @@ class PumpSteerInputTemperatureSensor(SensorEntity):
     @callback
     def _async_update_from_controller(self) -> None:
         value = self._controller._input_temperatures.get(self._key)
+        if value != self._attr_native_value:
+            self._attr_native_value = value
+            self.async_write_ha_state()
+
+
+class PumpSteerFlowSetpointSensor(SensorEntity):
+    """The flow temperature setpoint computed by the controller."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "flow_setpoint"
+    _attr_native_unit_of_measurement = "°C"
+    _attr_device_class = "temperature"
+    _attr_state_class = "measurement"
+    _attr_native_value = None
+
+    def __init__(self, controller: PumpSteerSensor) -> None:
+        self._controller = controller
+        self._attr_unique_id = f"{controller.unique_id}_flow_setpoint"
+        self._attr_device_info = controller._attr_device_info
+
+    @property
+    def available(self) -> bool:
+        return self._attr_native_value is not None
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass,
+                self._controller._input_temperature_signal,
+                self._async_update_from_controller,
+            )
+        )
+        if not self._controller._update_in_progress:
+            self._async_update_from_controller()
+
+    @callback
+    def _async_update_from_controller(self) -> None:
+        value = self._controller._flow_setpoint
         if value != self._attr_native_value:
             self._attr_native_value = value
             self.async_write_ha_state()
@@ -2477,9 +2561,13 @@ async def async_setup_entry(
 
     sensor = PumpSteerSensor(hass, config_entry)
     outlook_sensor = ThermalOutlookSensor(hass, config_entry)
+    flow_entities = (
+        [PumpSteerFlowSetpointSensor(sensor)] if is_flow_mode(sensor._cfg()) else []
+    )
     async_add_entities(
         [
             sensor,
+            *flow_entities,
             outlook_sensor,
             PumpSteerInputTemperatureSensor(sensor, "indoor_temperature"),
             PumpSteerInputTemperatureSensor(sensor, "outdoor_temperature"),

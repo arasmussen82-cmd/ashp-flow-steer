@@ -46,6 +46,8 @@ An optional sidebar panel shows the current decision, the price plan for the nex
 
 ---
 
+If your heat pump accepts a flow temperature setpoint, PumpSteer can write that instead of a fake outdoor temperature. See [Flow setpoint mode](docs/FLOW_SETPOINT.md).
+
 ## ⚠️ Disclaimer
 
 You use this integration at your own risk. Heating is a critical system in your home. Incorrect settings may lead to discomfort or potential damage. Always monitor your system behavior closely after installation.

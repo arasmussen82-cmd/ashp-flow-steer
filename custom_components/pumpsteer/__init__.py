@@ -9,6 +9,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
+from .flow_output import is_flow_mode
 from .notify import async_setup_notifications
 from .relay_guard import configured_relay_entity, create_relay_guard
 
@@ -31,7 +32,7 @@ async def _async_sync_panel(
 
 
 async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload only when the optional relay entity itself changes."""
+    """Reload only when the relay entity or the output mode changes."""
     await _async_sync_panel(hass)
 
     runtime = hass.data.get(DOMAIN, {}).get(entry.entry_id)
@@ -40,7 +41,8 @@ async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> Non
 
     old_relay = runtime.get("relay_entity", "")
     new_relay = configured_relay_entity(entry)
-    if old_relay != new_relay:
+    mode_changed = runtime.get("flow_mode", False) != is_flow_mode(entry.options)
+    if old_relay != new_relay or mode_changed:
         await hass.config_entries.async_reload(entry.entry_id)
 
 
@@ -51,6 +53,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     runtime["notification_unsub"] = async_setup_notifications(hass, entry)
     runtime["relay_entity"] = configured_relay_entity(entry)
+    runtime["flow_mode"] = is_flow_mode(entry.options)
     runtime["relay_guard"] = create_relay_guard(hass, entry)
 
     try:

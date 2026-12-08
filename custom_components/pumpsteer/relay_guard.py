@@ -17,7 +17,12 @@ from homeassistant.helpers.event import (
     async_track_time_interval,
 )
 
-from .const import DOMAIN, OHMIGO_RELAY_ENTITY
+from .const import (
+    DOMAIN,
+    OHMIGO_RELAY_ENTITY,
+    OUTPUT_MODE_FLOW,
+    OUTPUT_MODE_OPTION,
+)
 from .settings import OHMIGO_DEFAULT_INTERVAL_MINUTES
 from .utils import safe_float
 
@@ -45,6 +50,9 @@ _STATUS_INTERVAL = "unsafe_push_interval"
 def configured_relay_entity(entry: ConfigEntry) -> str:
     """Return the configured Ohmigo relay entity, or an empty string."""
     cfg = {**entry.data, **entry.options}
+    # Flow setpoint mode sends nothing to Ohmigo, so its relay is left alone.
+    if cfg.get(OUTPUT_MODE_OPTION) == OUTPUT_MODE_FLOW:
+        return ""
     return str(cfg.get(OHMIGO_RELAY_ENTITY, "") or "").strip()
 
 

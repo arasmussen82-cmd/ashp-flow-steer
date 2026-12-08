@@ -47,7 +47,13 @@
           "notification_level": "Price notification level",
           "notification_cooldown_minutes": "Repeat notification cooldown",
           "savings_kwh_per_c_hour": "Estimated savings: kWh per °C and hour",
-          "show_panel": "Show PumpSteer panel in the sidebar"
+          "show_panel": "Show PumpSteer panel in the sidebar",
+          "output_mode": "Output mode",
+          "flow_setpoint_entity": "Flow setpoint entity",
+          "heat_curve": "Heating curve (outdoor:flow)",
+          "flow_min_c": "Minimum flow temperature",
+          "flow_max_c": "Maximum flow temperature",
+          "flow_interval_minutes": "Flow setpoint write interval"
         },
         "data_description": {
           "pid_kp": "How strongly PumpSteer reacts to current temperature error. Typical range: 2.0 to 5.0.",
@@ -66,7 +72,13 @@
           "notification_level": "Choose all price alerts, braking only, or none. The existing Notifications switch remains the master on/off control.",
           "notification_cooldown_minutes": "Minimum time between repeated alerts of the same type. Choose 0 for no limit; 60 minutes is recommended. Braking and preheating have independent timers.",
           "savings_kwh_per_c_hour": "Assumed electricity use per °C of signal offset per hour, used only for the Estimated Savings sensor. 0.07 is a rough default for a house losing ~200 W/K with COP ~3. Has no effect on control.",
-          "show_panel": "Adds a PumpSteer page to the Home Assistant sidebar. Display only; turning it off removes the page."
+          "show_panel": "Adds a PumpSteer page to the Home Assistant sidebar. Display only; turning it off removes the page.",
+          "output_mode": "Fake outdoor temperature (original behaviour) or flow temperature setpoint. In flow mode nothing is sent to Ohmigo.",
+          "flow_setpoint_entity": "number, input_number or climate entity holding the heat pump's FLOW setpoint (not a room thermostat). Leave empty to only calculate the value.",
+          "heat_curve": "At least two outdoor:flow points, for example -15:40, 0:32, 15:24. Copy the curve your heat pump uses today. Use a dot for decimals.",
+          "flow_min_c": "PumpSteer never writes a lower setpoint, also while braking.",
+          "flow_max_c": "PumpSteer never writes a higher setpoint. Mind the limit of your floor or radiators.",
+          "flow_interval_minutes": "Minimum time between writes. Unchanged values are not rewritten."
         }
       }
     },
@@ -76,7 +88,9 @@
       "entity_unavailable": "Entity unavailable",
       "invalid_range": "Min brake strength cannot be higher than max brake strength",
       "unknown": "An unknown error occurred",
-      "invalid_notification_setting": "Invalid notification setting"
+      "invalid_notification_setting": "Invalid notification setting",
+      "invalid_heat_curve": "Enter at least two outdoor:flow points where flow does not rise as it gets warmer",
+      "invalid_flow_limits": "Maximum flow temperature must be higher than the minimum"
     }
   },
   "entity": {
@@ -89,6 +103,9 @@
       },
       "control_temperature": {
         "name": "Control temperature"
+      },
+      "flow_setpoint": {
+        "name": "Flow setpoint"
       }
     }
   }

@@ -9,6 +9,9 @@
       },
       "control_temperature": {
         "name": "Styrtemperatur"
+      },
+      "flow_setpoint": {
+        "name": "Framledningsbörvärde"
       }
     }
   }

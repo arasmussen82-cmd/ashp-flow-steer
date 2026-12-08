@@ -18,6 +18,7 @@ const TEXT = {
     title: "PumpSteer",
     toPump: "Till värmepumpen",
     realOut: "Verklig ute",
+    flowCurve: "Kurva",
     indoor: "Inomhus",
     target: "Mål",
     priceNow: "Elpris nu",
@@ -122,6 +123,7 @@ const TEXT = {
     title: "PumpSteer",
     toPump: "Sent to heat pump",
     realOut: "Real outdoor",
+    flowCurve: "Curve",
     indoor: "Indoor",
     target: "Target",
     priceNow: "Price now",
@@ -1152,6 +1154,7 @@ class PumpSteerPanel extends HTMLElement {
     const mode = a.mode || "normal";
     const color = MODE_COLOR[mode] || MODE_COLOR.normal;
     const fake = num(ctrl.state);
+    const flow = num(a.flow_setpoint); // only set in flow setpoint mode
     const out = num(a.outdoor_temperature);
     const indoor = num(a.indoor_temperature);
     const target = num(a.target_temperature);
@@ -1175,8 +1178,8 @@ class PumpSteerPanel extends HTMLElement {
         <div class="tiles kpis">
           <div class="card tile">
             <div class="cap">${t.toPump}</div>
-            <div class="huge" style="color:${color}">${this._fmt(fake)}°</div>
-            <div class="small muted">${t.realOut} ${this._fmt(out)}° · ${diff(fake, out)}</div>
+            <div class="huge" style="color:${color}">${this._fmt(flow !== null ? flow : fake)}°</div>
+            <div class="small muted">${t.realOut} ${this._fmt(out)}° · ${flow !== null ? `${t.flowCurve} ${this._fmt(num(a.flow_setpoint_curve))}°` : diff(fake, out)}</div>
           </div>
           <div class="card tile">
             <div class="cap">${t.indoor}</div>

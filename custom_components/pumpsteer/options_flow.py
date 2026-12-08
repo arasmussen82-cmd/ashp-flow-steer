@@ -6,6 +6,14 @@ from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.helpers.selector import selector
 
 from .const import (
+    FLOW_ENTITY_OPTION,
+    FLOW_INTERVAL_OPTION,
+    FLOW_MAX_OPTION,
+    FLOW_MIN_OPTION,
+    HEAT_CURVE_OPTION,
+    OUTPUT_MODE_FAKE_OUTDOOR,
+    OUTPUT_MODE_FLOW,
+    OUTPUT_MODE_OPTION,
     NOTIFICATION_COOLDOWN_CHOICES,
     NOTIFICATION_COOLDOWN_OPTION,
     NOTIFICATION_LEVEL_OPTION,
@@ -14,11 +22,32 @@ from .const import (
     SAVINGS_KWH_OPTION,
     SHOW_PANEL_OPTION,
 )
+from .flow_output import (
+    DEFAULT_FLOW_INTERVAL_MINUTES,
+    DEFAULT_FLOW_MAX_C,
+    DEFAULT_FLOW_MIN_C,
+    FLOW_ENTITY_DOMAINS,
+    flow_limits,
+    is_flow_mode,
+    parse_heat_curve,
+)
 from .savings import DEFAULT_KWH_PER_C_HOUR, MAX_KWH_PER_C_HOUR, MIN_KWH_PER_C_HOUR
 
 _LOGGER = logging.getLogger(__name__)
 
 DOMAIN = "pumpsteer"
+
+
+def _box(low: int, high: int, unit: str) -> dict:
+    return {
+        "number": {
+            "min": low,
+            "max": high,
+            "step": 1,
+            "unit_of_measurement": unit,
+            "mode": "box",
+        }
+    }
 
 
 class PumpSteerOptionsFlowHandler(config_entries.OptionsFlow):
@@ -127,6 +156,54 @@ class PumpSteerOptionsFlowHandler(config_entries.OptionsFlow):
                             }
                         }
                     ),
+                    vol.Optional(
+                        OUTPUT_MODE_OPTION,
+                        default=current_data.get(
+                            OUTPUT_MODE_OPTION, OUTPUT_MODE_FAKE_OUTDOOR
+                        ),
+                    ): selector(
+                        {
+                            "select": {
+                                "options": [
+                                    {
+                                        "value": OUTPUT_MODE_FAKE_OUTDOOR,
+                                        "label": "Fake outdoor temperature",
+                                    },
+                                    {
+                                        "value": OUTPUT_MODE_FLOW,
+                                        "label": "Flow temperature setpoint",
+                                    },
+                                ],
+                                "mode": "dropdown",
+                            }
+                        }
+                    ),
+                    vol.Optional(
+                        FLOW_ENTITY_OPTION,
+                        description={
+                            "suggested_value": current_data.get(FLOW_ENTITY_OPTION)
+                        },
+                    ): selector({"entity": {"domain": list(FLOW_ENTITY_DOMAINS)}}),
+                    vol.Optional(
+                        HEAT_CURVE_OPTION,
+                        description={
+                            "suggested_value": current_data.get(HEAT_CURVE_OPTION)
+                        },
+                    ): selector({"text": {}}),
+                    vol.Optional(
+                        FLOW_MIN_OPTION,
+                        default=current_data.get(FLOW_MIN_OPTION, DEFAULT_FLOW_MIN_C),
+                    ): selector(_box(10, 60, "°C")),
+                    vol.Optional(
+                        FLOW_MAX_OPTION,
+                        default=current_data.get(FLOW_MAX_OPTION, DEFAULT_FLOW_MAX_C),
+                    ): selector(_box(15, 70, "°C")),
+                    vol.Optional(
+                        FLOW_INTERVAL_OPTION,
+                        default=current_data.get(
+                            FLOW_INTERVAL_OPTION, DEFAULT_FLOW_INTERVAL_MINUTES
+                        ),
+                    ): selector(_box(1, 60, "min")),
                     vol.Optional(
                         "ohmigo_entity",
                         default=current_data.get("ohmigo_entity", ""),
@@ -253,6 +330,16 @@ class PumpSteerOptionsFlowHandler(config_entries.OptionsFlow):
         relay = user_input.get(OHMIGO_RELAY_ENTITY, "")
         if relay and not self._entity_exists(relay):
             errors[OHMIGO_RELAY_ENTITY] = "entity_not_found"
+
+        if is_flow_mode(user_input):
+            flow_entity = user_input.get(FLOW_ENTITY_OPTION)
+            if flow_entity and not self._entity_exists(flow_entity):
+                errors[FLOW_ENTITY_OPTION] = "entity_not_found"
+            if parse_heat_curve(user_input.get(HEAT_CURVE_OPTION)) is None:
+                errors[HEAT_CURVE_OPTION] = "invalid_heat_curve"
+            low, high = flow_limits(user_input)
+            if low >= high:
+                errors[FLOW_MAX_OPTION] = "invalid_flow_limits"
 
         return errors
 

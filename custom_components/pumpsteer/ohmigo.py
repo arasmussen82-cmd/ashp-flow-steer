@@ -48,8 +48,9 @@ async def async_push_modbus(
     last_push_time: Optional[datetime],
     *,
     temperature_check: Optional[Callable[[], bool]] = None,
+    variable: str = "fake_temp",
 ) -> Optional[datetime]:
-    """Push fake_temp through a configurable Home Assistant service call."""
+    """Push one temperature through a configurable Home Assistant service call."""
     cfg = {**entry.data, **entry.options}
     service_str: str = str(cfg.get("modbus_service", "")).strip()
     if not service_str:
@@ -81,7 +82,7 @@ async def async_push_modbus(
         from homeassistant.helpers import template as template_helper
 
         tmpl = template_helper.Template(payload_template, hass)
-        rendered = tmpl.async_render({"fake_temp": fake_temp})
+        rendered = tmpl.async_render({variable: fake_temp})
     except Exception as err:
         _LOGGER.warning("modbus_payload_template render failed: %s", err)
         return last_push_time
@@ -109,7 +110,7 @@ async def async_push_modbus(
             blocking=False,
         )
         _LOGGER.debug(
-            "Generic output push: %s → fake_temp=%.1f °C", service_str, fake_temp
+            "Generic output push: %s → %s=%.1f °C", service_str, variable, fake_temp
         )
         return now
     except Exception as err:
@@ -122,6 +123,7 @@ async def _async_push_generic_output(
     entry: ConfigEntry,
     fake_temp: float,
     temperature_check: Optional[Callable[[], bool]] = None,
+    variable: str = "fake_temp",
 ) -> None:
     """Run GOS independently from Ohmigo while keeping its own interval state."""
     cfg = {**entry.data, **entry.options}
@@ -138,9 +140,33 @@ async def _async_push_generic_output(
         fake_temp,
         last_push_time,
         temperature_check=temperature_check,
+        variable=variable,
     )
     if updated_last_push is not None:
         _modbus_last_push_by_entry[entry.entry_id] = updated_last_push
+
+
+async def async_push_flow_generic_output(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    setpoint: float,
+    temperature_check: Callable[[], bool],
+) -> None:
+    """Run GOS in flow setpoint mode with the flow_temp template variable."""
+    cfg = {**entry.data, **entry.options}
+    if not str(cfg.get("modbus_service", "")).strip():
+        return
+    # An old fake_temp template would write to the wrong register.
+    template = str(cfg.get("modbus_payload_template", ""))
+    if "flow_temp" not in template or "fake_temp" in template:
+        _LOGGER.warning(
+            "Generic output skipped: in flow setpoint mode the payload template "
+            "must use flow_temp, not fake_temp"
+        )
+        return
+    await _async_push_generic_output(
+        hass, entry, round(setpoint, 1), temperature_check, variable="flow_temp"
+    )
 
 
 async def async_push_ohmigo(

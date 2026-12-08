@@ -17,3 +17,13 @@ NOTIFICATION_LEVELS = frozenset(
     {NOTIFICATION_LEVEL_ALL, NOTIFICATION_LEVEL_BRAKING_ONLY, NOTIFICATION_LEVEL_OFF}
 )
 NOTIFICATION_COOLDOWN_CHOICES = (0, 30, 60, 120)
+
+# Output mode: what PumpSteer writes to the heat pump.
+OUTPUT_MODE_OPTION = "output_mode"
+OUTPUT_MODE_FAKE_OUTDOOR = "fake_outdoor"
+OUTPUT_MODE_FLOW = "flow_setpoint"
+FLOW_ENTITY_OPTION = "flow_setpoint_entity"
+HEAT_CURVE_OPTION = "heat_curve"
+FLOW_MIN_OPTION = "flow_min_c"
+FLOW_MAX_OPTION = "flow_max_c"
+FLOW_INTERVAL_OPTION = "flow_interval_minutes"
