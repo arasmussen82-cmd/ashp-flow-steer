@@ -19,6 +19,9 @@ const TEXT = {
     toPump: "Till värmepumpen",
     realOut: "Verklig ute",
     flowCurve: "Kurva",
+    flowSetpoint: "Framledning börvärde",
+    flowOff: "Inget börvärde",
+    controlTemp: "Styrtemperatur",
     indoor: "Inomhus",
     target: "Mål",
     priceNow: "Elpris nu",
@@ -124,6 +127,9 @@ const TEXT = {
     toPump: "Sent to heat pump",
     realOut: "Real outdoor",
     flowCurve: "Curve",
+    flowSetpoint: "Flow setpoint",
+    flowOff: "No setpoint",
+    controlTemp: "Control temperature",
     indoor: "Indoor",
     target: "Target",
     priceNow: "Price now",
@@ -1155,6 +1161,7 @@ class AshpFlowSteerPanel extends HTMLElement {
     const color = MODE_COLOR[mode] || MODE_COLOR.normal;
     const fake = num(ctrl.state);
     const flow = num(a.flow_setpoint); // only set in flow setpoint mode
+    const flowCurve = num(a.flow_setpoint_curve);
     const out = num(a.outdoor_temperature);
     const indoor = num(a.indoor_temperature);
     const target = num(a.target_temperature);
@@ -1177,9 +1184,9 @@ class AshpFlowSteerPanel extends HTMLElement {
         ${entryTabs}
         <div class="tiles kpis">
           <div class="card tile">
-            <div class="cap">${t.toPump}</div>
-            <div class="huge" style="color:${color}">${this._fmt(flow !== null ? flow : fake)}°</div>
-            <div class="small muted">${t.realOut} ${this._fmt(out)}° · ${flow !== null ? `${t.flowCurve} ${this._fmt(num(a.flow_setpoint_curve))}°` : diff(fake, out)}</div>
+            <div class="cap">${flow !== null ? t.controlTemp : t.toPump}</div>
+            <div class="huge" style="color:${color}">${this._fmt(fake)}°</div>
+            <div class="small muted">${t.realOut} ${this._fmt(out)}° · ${diff(fake, out)}</div>
           </div>
           <div class="card tile">
             <div class="cap">${t.indoor}</div>
@@ -1197,6 +1204,11 @@ class AshpFlowSteerPanel extends HTMLElement {
             <div class="huge">${this._fmt(outlook.attributes?.night_min_temp)}°</div>
             <div class="small muted">${t.nightMin} · ${esc(outlook.state)}</div>
           </div>` : ""}
+          <div class="card tile">
+            <div class="cap">${t.flowSetpoint}</div>
+            <div class="huge" style="color:${color}">${this._fmt(flow)}°</div>
+            <div class="small muted">${flow !== null ? `${t.flowCurve} ${this._fmt(flowCurve)}° · ${diff(flow, flowCurve)}` : t.flowOff}</div>
+          </div>
         </div>
 
         <div class="layout">
